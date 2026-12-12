@@ -118,7 +118,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
         base.AppendRoundEndText(rule, ref args);
         var component = rule.Comp;
         var uid = rule.Owner;
-        var winText = Loc.GetString($"blood-cult-condition-{component.WinCondition.ToString().ToLower()}");
+        var winText = Loc.GetString($"wd-blood-cult-condition-{component.WinCondition.ToString().ToLower()}");
         args.AddLine(winText);
 
         // Whiskey - read the tallies, not the live lists. Nar'Sie harvests the whole cult on
@@ -130,7 +130,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
         args.AddLine(Loc.GetString("blood-cult-roundend-stats-stage",
             ("stage", Loc.GetString(GetStageLocId(component.Stage)))));
 
-        args.AddLine(Loc.GetString("blood-cultists-list-start"));
+        args.AddLine(Loc.GetString("wd-blood-cultists-list-start"));
 
         var sessionData = _antagSelection.GetAntagIdentifiers(uid);
         foreach (var (_, data, name) in sessionData)
@@ -248,7 +248,7 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
 
     private void OnGetBriefing(Entity<BloodCultistRoleComponent> cultist, ref GetBriefingEvent args)
     {
-        args.Append(Loc.GetString("blood-cult-role-briefing-short"));
+        args.Append(Loc.GetString("wd-blood-cult-role-briefing-short"));
         var rulesQuery = QueryActiveRules();
         while (rulesQuery.MoveNext(out _, out var rule, out _, out _))
         {

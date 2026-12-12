@@ -1,5 +1,4 @@
-﻿cult-item-component-generic = The item refuses to obey your will. You can't use it.
-
+﻿
 soul-shard-try-insert-no-soul = The shard has no soul.
 soul-shard-selector-form = Select form.
 

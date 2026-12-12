@@ -88,7 +88,7 @@ public sealed partial class PylonSystem : EntitySystem
         }
 
         ToggleActive(pylon);
-        var toggleMsg = Loc.GetString(pylon.Comp.IsActive ? "pylon-toggle-on" : "pylon-toggle-off");
+        var toggleMsg = Loc.GetString(pylon.Comp.IsActive ? "wd-pylon-toggle-on" : "wd-pylon-toggle-off");
         _popup.PopupEntity(toggleMsg, pylon);
     }
 
