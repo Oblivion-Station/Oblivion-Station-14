@@ -54,3 +54,12 @@
 ## 2026-12-11
 
 - Decisão do mantenedor: conteúdo novo próprio vai em pastas `_Oblivion`. O conteúdo existente em `_Whiskey` não é movido (evita churn e preserva a rastreabilidade com o Whiskey); ajustes nele continuam em `_Whiskey`. Atualizados `CONTRIBUTING.pt-BR.md`, `REGULAMENTO-MAINTAINERS.md` e `REBRANDING-AUDIT.md`.
+
+## 2026-12-12 - Testes de servidor, carga e conteúdo duplicado
+
+- Servidor buildado e testado numa VM GCP SPOT temporária (apagada no fim). Relatório completo em `TESTES-SERVIDOR-2026-12-12.md`.
+- Smoke test limpo, exceto 23 chaves Fluent duplicadas entre os dois Blood Cults (PR #19, com checagem `Locale keys` na CI).
+- Carga: mobs com IA são o limite (1500 extras levam o TPS a 5,5); cartas, explosões e atmos sem lag. Crash só por OOM com cerca de 30 mil mobs, sem exceção .NET.
+- Gargalo encontrado: `BiomeSystem.BuildMarkerChunks` (Lavalândia) ocupa os 8 núcleos e trava o tick; causa a investigar.
+- Jogo de cartas: vazamento das cartas escondidas para os clientes corrigido e testes de integração adicionados (PR #20).
+- PR #13 trouxe uma segunda implementação inteira do Blood Cult (cerca de 80 classes e 160 assets duplicados, alias `bloodcult` em dois presets). Decisão de qual manter pendente.
