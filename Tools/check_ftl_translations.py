@@ -50,7 +50,32 @@ def messages(lang: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+def strip_string_literals(text: str) -> str:
+    """Tira os literais "..." de dentro dos placeables: { "->" } e { "{" } são texto,
+    não seletor nem chave. Fora dos placeables as aspas são texto comum."""
+    out = []
+    depth = 0
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if depth > 0 and ch == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+            out.append('""')
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}" and depth > 0:
+            depth -= 1
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def structure_errors(text: str) -> list[str]:
+    text = strip_string_literals(text)
     errors = []
     depth = 0
     for ch in text:
