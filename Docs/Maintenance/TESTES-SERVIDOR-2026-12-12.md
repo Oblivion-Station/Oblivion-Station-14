@@ -62,13 +62,15 @@ Leitura:
   entidades e cerca de 1 MB de RAM. Numa rodada normal isso não acontece, mas
   eventos de spawn em massa (carpas, ratos, xenos) devem ter teto.
 - **Cartas aguentaram bem.** Nenhum lag mensurável com 1000 baralhos.
-- **Explosões e atmos não foram testados (correção posterior).** O comando
-  `explosion` recusa rodar do console do servidor (`ExplosionCommand.cs:24`:
-  sem `shell.Player` responde "shell-cannot-run-command-from-server"), então as
-  explosões e a ignição nunca aconteceram. O `fillgas` espera um `NetEntity`, e
+- **Explosões e atmos não foram testados (correção posterior).** O teste usou
+  `explosion 400 2 40`, sem coordenadas. Sem `x y`, o comando tenta usar a
+  posição do jogador que o executou; no console do servidor não há jogador, então
+  ele responde "cmd-explosion-need-coords-explicit" e não explode nada
+  (`ExplosionCommand.cs:98-103`). Com `explosion <intensidade> <slope> <max> <x> <y> <mapId>`
+  ele roda normalmente do console. As explosões e a ignição nunca aconteceram. O `fillgas` espera um `NetEntity`, e
   foi usado o `EntityUid` impresso em "Adding grid"; o plasma provavelmente não
-  foi adicionado. Os 30 TPS dessas linhas são só o servidor ocioso. Refazer com
-  um admin conectado (ou por um comando que aceite o console).
+  foi adicionado. Os 30 TPS dessas linhas são só o servidor ocioso. Refazer passando
+  coordenadas e `mapId` explícitos.
 - **Posição dos spawns.** O `spawn <proto> <id>` também lê um `NetEntity`
   (`Robust.Shared/Console/Commands/SpawnCommand.cs:35`), então os mobs e itens
   nasceram perto da entidade com aquele número, não necessariamente na estação.
@@ -332,8 +334,8 @@ um admin conectado (por exemplo, com o VV no grid) antes de usar.
 | Entidades | `entities count` |
 | Mobs com IA (degraus de 500) | 125 vezes cada: `spawn MobCarp <grid>`, `spawn MobMonkey <grid>`, `spawn MobRatKing <grid>`, `spawn MobSkeletonPirate <grid>`; 20 s de espera e 20 s de medição |
 | Baralhos | `restartroundnow`, depois 1000 vezes `spawn RMCPlayingCardDeck <grid>` |
-| Explosões | **não roda do console do servidor**; precisa de admin conectado: `explosion 400 2 40 <x> <y> <mapId>` com x, y dentro do grid |
-| Plasma e ignição | `fillgas <grid-NetEntity> Plasma 50`, conferir que o gás entrou (atmos debug ou analisador), depois ignição por admin conectado |
+| Explosões | `explosion 400 2 40 <x> <y> <mapId>`, com x, y dentro do grid; sem coordenadas o comando falha no console do servidor |
+| Plasma e ignição | `fillgas <grid-NetEntity> Plasma 50`, conferir que o gás entrou (atmos debug ou analisador), depois ignição com `explosion 300 2 30 <x> <y> <mapId>` |
 | 30 mil itens | `restartroundnow`, depois 30 000 `spawn` alternando `RMCPlayingCardDeck`, `Crowbar`, `Wrench`, `FoodBanana` em lotes de 1000 |
 | Até o crash | lotes de 2000 mobs (mesma mistura de 4 protótipos) até o processo morrer |
 | Perfil de CPU | `dotnet-trace collect -p <pid> --profile dotnet-sampled-thread-time --duration 00:00:00:20`, depois `dotnet-trace report <arquivo> topN -n 30 [--inclusive]` |
