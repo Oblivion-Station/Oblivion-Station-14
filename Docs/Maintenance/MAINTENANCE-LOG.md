@@ -54,3 +54,11 @@
 ## 2026-12-11
 
 - Decisão do mantenedor: conteúdo novo próprio vai em pastas `_Oblivion`. O conteúdo existente em `_Whiskey` não é movido (evita churn e preserva a rastreabilidade com o Whiskey); ajustes nele continuam em `_Whiskey`. Atualizados `CONTRIBUTING.pt-BR.md`, `REGULAMENTO-MAINTAINERS.md` e `REBRANDING-AUDIT.md`.
+
+## 2026-12-12
+
+- PR #16 (CI, publicação e governança) mergeada. As correções da segunda rodada do CodeRabbit foram aplicadas também na branch do sync, para as duas continuarem iguais.
+- PR #13 (sync com Trauma até `f702894791`, engine `62d7c07f`) mergeada por squash em `678e56b118`, depois de atualizada com a master da #16. O único conflito foi de linhas em branco em `Tools/publish_multi_request.py`.
+- PR #15 (sync fatiado) fechada como substituída pela #13; PR #17 (pasta `_Oblivion`) mergeada.
+- Medido após o squash: o merge-base com o Trauma continua `5d8ad0ff6a58` e um merge direto daria 25 conflitos, embora o delta real desde `f702894791` seja de 4 commits em 3 arquivos. Decisão do mantenedor: os próximos syncs aplicam o delta desde o último SHA integrado, sem mudar o ruleset; procedimento em `UPSTREAM-SYNC.md`.
+- `ROADMAP.md` atualizado: fases 4 a 7 concluídas; fases 2 e 3 parciais (triagem de 15 PRs do Whiskey e auditoria de licenças de assets pendentes) (auditoria de licenças de assets pendente); fase 8 em andamento.

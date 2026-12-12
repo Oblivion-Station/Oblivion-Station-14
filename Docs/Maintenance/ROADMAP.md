@@ -1,44 +1,56 @@
 # Roadmap de manutenção
 
-Atualizado: 2026-12-10
+Atualizado: 2026-12-12
 
 Ordem de execução conforme a missão (seção 14). Marcar como concluído somente com evidência.
 
 | Fase | Descrição | Estado |
 |---|---|---|
-| 1 | Reconhecimento (ambiente, repo, git, branches/remotes, estrutura, workflows, licenças, CI) | ✅ concluída (2026-12-09) — ver `RECON-REPORT.md` |
-| 2 | Auditoria de origem (Whiskey issues/PRs, Trauma, X3R0TH) | 🔄 em andamento — inventário Whiskey feito (PR #2, aguardando CI); X3R0TH auditado na Fase 6 |
-| 3 | Licenças e rebranding | 🔄 em andamento — LICENSE raiz (PR #7), README + `.ftl` + superfícies (PR #8), aguardando CI |
-| 4 | Infraestrutura de CI (Actions + CodeRabbit v3) | 🔄 em andamento — CodeRabbit v3 configurado e revisando; ImageSharp via PR #6/#9; sharding do `test-main` na PR #9; decisions sobre workflows herdados registradas em `CI-STATUS.md` |
-| 5 | Correções herdadas (bugs, segurança, backports) | 🔄 em andamento — PR #9 (correções de teste herdadas) em validação |
-| 6 | Jogo de cartas (X3R0TH) | 🔄 auditoria concluída e importação preparada (PR #10), aguardando CI sobre master saudável |
-| 7 | Sincronização com Trauma | 🔄 medição e plano concluídos (PR #11): 1.079 commits atrás, 85 conflitos estimados via `merge-tree`; execução após PR #9 |
-| 8 | Estabilização final | ⏳ pendente (depende das fases 2–7 mergeadas) |
+| 1 | Reconhecimento (ambiente, repo, git, branches/remotes, estrutura, workflows, licenças, CI) | ✅ concluída (2026-12-09), ver `RECON-REPORT.md` |
+| 2 | Auditoria de origem (Whiskey issues/PRs, Trauma, X3R0TH) | 🔄 parcial: inventário Whiskey (PR #2), temporários de tradução removidos (PR #3) e X3R0TH auditado na Fase 6; falta triar 15 PRs do Whiskey (`PULL-REQUESTS-AUDIT.md`) |
+| 3 | Licenças e rebranding | 🔄 parcial: LICENSE raiz (PR #7) e rebranding (PR #8) mergeados; falta a auditoria de licenças de assets, NuGet e QuietToolbox (checklist em `LICENSE-AUDIT.md`) |
+| 4 | Infraestrutura de CI (Actions + CodeRabbit v3) | ✅ concluída: agregador em draft (PR #5), ImageSharp com supressões (PR #6), sharding do `test-main` (PR #9), CI, publicação e governança (PR #16) |
+| 5 | Correções herdadas (bugs, segurança, backports) | ✅ concluída: PR #9 |
+| 6 | Jogo de cartas (X3R0TH) | ✅ concluída: PR #10 |
+| 7 | Sincronização com Trauma | ✅ concluída: pré-adaptação da API do engine (PR #12) e sync até `f702894791` com engine `62d7c07f` (PR #13, squash `678e56b118`, 2026-12-12) |
+| 8 | Estabilização final | 🔄 em andamento: pendências abaixo |
 
-## Ordem imediata
+## Pendências da Fase 8
 
-1. PR #9 verde → mergear (autorização do mantenedor já registrada para CI verde + CodeRabbit limpo).
-2. Mergear a master nova nas branches das PRs #2, #5, #7, #8, #10, #11 e revalidar cada uma.
-3. Encerrar a PR #6 (absorvida pela #9).
-4. Executar a Fase 7 (sync com Trauma) na branch `maintenance/upstream-sync`.
-5. Fase 8: revisões finais, licenças/rebranding verificados, documentação sincronizada.
+1. **Triagem das PRs do Whiskey** (Fase 2): 15 PRs marcadas "a avaliar" em `PULL-REQUESTS-AUDIT.md`, com prioridade, comparação com o Oblivion e o Trauma, e backport ou descarte justificado.
+2. **Homologação dos pacotes.** Documentar como os pacotes de `pacotes-<SHA>` chegam ao servidor e ao launcher de homologação (thread aberta do CodeRabbit na PR #16, `DEVELOPMENT.md`).
+3. **Tradução PT-BR do Corporate Law** (SpaceLaw, SLCrimeList, SLRightsCharter), registrada na PR #13. As issues do GitHub estão desabilitadas, então a pendência fica aqui.
+4. **Auditoria de licenças** (Fase 3): assets, NuGet e QuietToolbox; atualizar `LICENSE-AUDIT.md`, que ainda descreve a LICENSE raiz como ausente.
+5. **Ambiente de publicação:** `oblivion-production` com `PUBLISH_CDN_URL`, `PUBLISH_FORK_ID` e `PUBLISH_TOKEN` (ver `DEVELOPMENT.md`).
 
-## PRs abertas (2026-12-10)
+## Histórico de PRs
 
-| PR | Tema | Estado |
+| PR | Tema | Resultado |
 |---|---|---|
-| #2 | Auditoria de issues/PRs do Whiskey | aberta; vermelha só pelo NU1903 herdado |
-| #5 | Agregador de CI em PR draft | aberta; idem |
-| #6 | ImageSharp 3.1.12 + supressões | aberta; absorvida pela #9 |
-| #7 | LICENSE raiz | aberta; idem NU1903 |
-| #8 | Rebranding (README, `.ftl`, superfícies) | aberta; idem NU1903 |
-| #9 | Correções herdadas + deps + sharding CI | **em validação** (head `b287ef95f9`) |
-| #10 | Jogo de cartas RMC-14 (Fase 6) | aberta; idem NU1903 |
-| #11 | Plano de sync com Trauma (Fase 7) | aberta; idem NU1903 |
+| #1 | Reconhecimento, rastreadores e CodeRabbit v3 | mergeada 2026-12-09 |
+| #2 | Auditoria de issues/PRs do Whiskey | mergeada 2026-12-10 |
+| #3 | Remoção de temporários de tradução (Whiskey #116) | mergeada 2026-12-09 |
+| #4 | Teste de disparo de workflows | fechada (diagnóstico) |
+| #5 | Agregador de CI em PR draft | mergeada 2026-12-10 |
+| #6 | ImageSharp 3.1.12 + supressões | mergeada 2026-12-10 |
+| #7 | LICENSE raiz | mergeada 2026-12-10 |
+| #8 | Auditoria de rebranding | mergeada 2026-12-10 |
+| #9 | Correções de testes herdados + sharding | mergeada 2026-12-10 |
+| #10 | Jogo de cartas RMC-14 | mergeada 2026-12-10 |
+| #11 | Plano de sync com Trauma | mergeada 2026-12-10 |
+| #12 | Migração de `ReAnchorEvent` para `AnchorStateChangedEvent` | mergeada 2026-12-10 |
+| #13 | Sync com Trauma (`f702894791`) | mergeada 2026-12-12 (squash) |
+| #14 | Bump isolado do submodule | fechada: o bump foi junto na #13 |
+| #15 | Sync fatiado em partes | fechada: substituída pela #13 |
+| #16 | CI, publicação e governança | mergeada 2026-12-12 |
+| #17 | Pasta `_Oblivion` para conteúdo novo | mergeada 2026-12-12 |
 
 ## Convenções operacionais registradas
 
-- Toda mudança vai como PR; merge só com CI verde + CodeRabbit sem apontamentos pendentes.
+- Sync com o Trauma: aplicar o delta desde o último SHA integrado, nunca `git merge upstream/master` (decisão de 2026-12-12, ver `UPSTREAM-SYNC.md`).
+
+- Toda mudança vai como PR; merge com CI verde e CodeRabbit sem apontamentos pendentes. Exceção registrada: a PR #13 entrou sem revisão do CodeRabbit, que pula diffs desse tamanho.
+- A `master` exige 1 aprovação independente e histórico linear (merge por squash ou rebase).
 - Sem build local (missão, seção 3): validação é a CI remota.
 - Sem automações agendadas: acompanhamento via watcher em background (`/home/axel/.local/share/oblivion-station/watch-pr.sh`).
 - Hora de referência: Cloudflare (`time.cloudflare.com`), não a do servidor.
