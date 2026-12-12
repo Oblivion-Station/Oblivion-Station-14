@@ -51,25 +51,30 @@ def messages(lang: Path) -> dict[str, tuple[str, str]]:
 
 
 def strip_string_literals(text: str) -> str:
-    """Tira os literais "..." de dentro dos placeables: { "->" } e { "{" } são texto,
-    não seletor nem chave. Fora dos placeables as aspas são texto comum."""
-    out = []
+    """Tira os literais "..." em posição de expressão: { "->" }, { "{" },
+    FUNC("x") e argumento nomeado (a: "x"). Aspas no texto de uma variante
+    (*[other] 5") e fora de placeables são texto comum e ficam."""
+    out: list[str] = []
     depth = 0
+    last = ""  # último caractere não branco já emitido
     i = 0
     while i < len(text):
         ch = text[i]
-        if depth > 0 and ch == '"':
+        if depth > 0 and ch == '"' and last in ("{", "(", ",", ":"):
             i += 1
             while i < len(text) and text[i] != '"':
                 i += 2 if text[i] == "\\" else 1
             i += 1
             out.append('""')
+            last = '"'
             continue
         if ch == "{":
             depth += 1
         elif ch == "}" and depth > 0:
             depth -= 1
         out.append(ch)
+        if not ch.isspace():
+            last = ch
         i += 1
     return "".join(out)
 
