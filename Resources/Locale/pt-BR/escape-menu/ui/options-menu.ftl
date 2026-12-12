@@ -18,7 +18,7 @@ ui-options-value-percent= { TOSTRING($value, "P0") }
 
 ui-options-discordrich = Ativar presença avançada do Discord
 ui-options-general-ui-style = Estilo da interface
-ui-options-general-discord= Discórdia
+ui-options-general-discord = Discord
 ui-options-general-cursor = Cursor
 ui-options-general-speech = Fala
 ui-options-general-storage = Armazenamento
