@@ -104,7 +104,9 @@ public sealed partial class AudioUIController : UIController
         if (_cache.TryGetResource(fallback, out resource))
             return resource;
 
-        Log.Warning($"Não foi possível carregar {path} nem {fallback}; interface sem som.");
+        Log.Warning(path == fallback
+            ? $"Não foi possível carregar {path}; interface sem som."
+            : $"Não foi possível carregar {path} nem {fallback}; interface sem som.");
         return null;
     }
 }
