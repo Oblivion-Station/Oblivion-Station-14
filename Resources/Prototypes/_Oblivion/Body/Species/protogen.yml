@@ -33,11 +33,12 @@
       limit: 1
       required: true
       default: [ ProtogenTail ]
-    # Armadura e luzes do corpo (tronco)
+    # Luzes e placas do corpo (tronco). Cada marcação entra logo acima da camada base,
+    # então a primeira da lista fica por cima: as luzes vêm antes das placas.
     enum.HumanoidVisualLayers.Overlay:
       limit: 2
       required: true
-      default: [ ProtogenMediumArmor, ProtogenLights ]
+      default: [ ProtogenLights, ProtogenMediumArmor ]
     enum.HumanoidVisualLayers.Chest:
       limit: 2
       required: false
@@ -123,9 +124,12 @@
   - type: Damageable
     damageModifierSet: Protogen
   # Meio robô: a solda conserta dano bruto, inclusive em si mesmo (mais devagar).
+  # Sem repetição automática: o RepairableSystem repete enquanto houver *qualquer* dano,
+  # então com só dano de calor/tóxico a solda gastaria combustível sem curar nada.
   - type: Repairable
     doAfterDelay: 1
     allowSelfRepair: true
+    autoDoAfter: false
     fuelCost: 10
     damage:
       groups:
@@ -137,15 +141,18 @@
     understands:
     - TauCetiBasic
     - RobotTalk
+  # O dano de temperatura do ambiente ignora o damageModifierSet (ignoreResistances),
+  # então os coeficientes do Protogen (frio x0,5, calor x1,2) entram direto aqui,
+  # sobre a base humana (species_base.yml: frio 0,1, calor 0,3, limites 273,15/316,15 K).
   - type: TemperatureDamage
-    heatDamageThreshold: 330
-    coldDamageThreshold: 210
+    heatDamageThreshold: 316.15
+    coldDamageThreshold: 273.15
     coldDamage:
       types:
         Cold: 0.05
     heatDamage:
       types:
-        Heat: 2.5
+        Heat: 0.36
 
 # Órgãos
 
@@ -197,6 +204,17 @@
   parent: [ OrganBaseHead, OrganProtogenExternal ]
   id: OrganProtogenHead
   components:
+  # Capacetes e máscaras escondem visor, orelhas e cabelo; o LED do rosto some junto com o visor.
+  - type: VisualOrganMarkings
+    hideableLayers:
+    - enum.HumanoidVisualLayers.Snout
+    - enum.HumanoidVisualLayers.HeadTop
+    - enum.HumanoidVisualLayers.HeadSide
+    - enum.HumanoidVisualLayers.Hair
+    - enum.HumanoidVisualLayers.FacialHair
+    dependentHidingLayers:
+      enum.HumanoidVisualLayers.Snout:
+      - enum.HumanoidVisualLayers.SnoutCover
   - type: Sprite
     state: head_m
   - type: VisualOrgan

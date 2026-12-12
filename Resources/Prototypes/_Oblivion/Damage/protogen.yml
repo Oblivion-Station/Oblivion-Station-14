@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Oblivion: valores do Protogen base de Far Horizons/Starlight (meio robô: choque e calor doem mais,
-# frio quase não, impacto um pouco mais).
+# frio quase não, impacto um pouco mais). Vale para dano de armas e químicos; o dano de
+# temperatura do ambiente ignora resistências e usa os valores do TemperatureDamage do MobProtogen.
 
 - type: damageModifierSet
   id: Protogen
