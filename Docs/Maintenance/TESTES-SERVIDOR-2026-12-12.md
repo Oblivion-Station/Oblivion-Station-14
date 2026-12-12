@@ -51,8 +51,8 @@ Prometheus ficam todas em 0. Para testar carga sem cliente é preciso
 | +1000 mobs com IA | 12,1 | 147 mil | 128% | 5,8 GB |
 | +1500 mobs com IA | **5,5** | 159 mil | 169% | 6,5 GB |
 | 1000 baralhos de cartas (rodada nova) | 29,9 | 118 mil | 127% | 5,5 GB |
-| 30 explosões `explosion 400 2 40` | 30,0 | 119 mil | 92% | 5,6 GB |
-| Plasma no grid inteiro + ignição | 30,0 | 119 mil | 90% | 5,6 GB |
+| ~~30 explosões `explosion 400 2 40`~~ | **inválido**, ver nota | | | |
+| ~~Plasma no grid inteiro + ignição~~ | **inválido**, ver nota | | | |
 | +30 mil itens parados (rodada com Lavalândia) | sem resposta no console | n/d | **799%** | 7,1 GB |
 
 Leitura:
@@ -61,7 +61,19 @@ Leitura:
   abaixo de 22, e 1500 deixam o jogo injogável. Cada mob traz em média 25
   entidades e cerca de 1 MB de RAM. Numa rodada normal isso não acontece, mas
   eventos de spawn em massa (carpas, ratos, xenos) devem ter teto.
-- **Cartas, explosões e atmos aguentaram bem.** Nenhum lag mensurável.
+- **Cartas aguentaram bem.** Nenhum lag mensurável com 1000 baralhos.
+- **Explosões e atmos não foram testados (correção posterior).** O comando
+  `explosion` recusa rodar do console do servidor (`ExplosionCommand.cs:24`:
+  sem `shell.Player` responde "shell-cannot-run-command-from-server"), então as
+  explosões e a ignição nunca aconteceram. O `fillgas` espera um `NetEntity`, e
+  foi usado o `EntityUid` impresso em "Adding grid"; o plasma provavelmente não
+  foi adicionado. Os 30 TPS dessas linhas são só o servidor ocioso. Refazer com
+  um admin conectado (ou por um comando que aceite o console).
+- **Posição dos spawns.** O `spawn <proto> <id>` também lê um `NetEntity`
+  (`Robust.Shared/Console/Commands/SpawnCommand.cs:35`), então os mobs e itens
+  nasceram perto da entidade com aquele número, não necessariamente na estação.
+  Os números de carga valem (as entidades existiram e a IA rodou, o TPS caiu),
+  mas o local não é garantido.
 - **30 mil itens:** o servidor parou de responder, com os 8 núcleos ocupados. O
   trace mostrou que o custo **não vinha dos itens**, e sim do gerador de bioma
   (ver a próxima seção).
@@ -104,7 +116,8 @@ Segunda rodada numa VM igual, com log temporário em `BiomeSystem` e
 (`robust_entity_systems_update_usage`, que funciona com
 `game.auto_pause_empty=false`).
 
-**Causa:** no início de **toda rodada**, `LavalandSystem.SetupLavalandPlanet`
+**Causa:** com a Lavalândia habilitada (`lavaland.enabled`, padrão `true`), no
+início de **toda rodada** `LavalandSystem.SetupLavalandPlanet`
 (`LavalandSystem.Planet.cs:91`) chama `BiomeSystem.Preload` com a área inteira
 do planeta, `(-512, -512, 512, 512)`. O próximo `BiomeSystem.Update` constrói
 de uma vez **981 chunks de marcador** (13 400 marcadores pendentes) num
@@ -121,8 +134,9 @@ equivale a cerca de 0,16 s de CPU por chunk; num servidor com menos núcleos o
 congelamento é proporcionalmente maior.
 
 O código é **idêntico ao upstream Trauma** (`git diff upstream/master` vazio
-nesses arquivos), então todo servidor Trauma tem o mesmo congelamento no início
-da rodada.
+nesses arquivos), então todo servidor Trauma com a Lavalândia habilitada tem o
+mesmo congelamento no início da rodada. Com `lavaland.enabled=false`,
+`SetupLavalandPlanet` retorna antes do `Preload` e não há congelamento.
 
 **O que não era:** os 30 mil itens. Spawnados em lotes, esperando o console
 esvaziar (o teste anterior media com 30 mil comandos na fila, por isso "TPS ?"),
@@ -188,6 +202,21 @@ simultâneas por IP (`net.max_ip_connections`) e 3 conexões rápidas por minuto
 (`net.max_rapid_connections`), com bloqueio de 5 minutos. É proteção correta
 para produção, mas atrapalha eventos com muitos jogadores atrás do mesmo IP
 (lan house, universidade) e testes de carga.
+
+Para este teste os dois limites foram subidos **só no servidor de teste**, pelo
+console, depois do boot: `cvar net.max_ip_connections 500` e
+`cvar net.max_rapid_connections 500`. Os 26 clientes rodavam numa única VM (um
+IP), lançados com 5 s de intervalo, cada um com diretório de dados próprio:
+
+```bash
+cd bin/Content.Client
+HOME=/opt/bothome/$n XDG_DATA_HOME=/opt/bothome/$n/data \
+  dotnet Content.Client.dll --headless --connect \
+  --connect-address <ip-interno-do-servidor>:1212 --username bot$n
+```
+
+O servidor subiu com `--cvar auth.mode=2` (sem autenticação) e
+`--cvar game.soft_max_players=200`. Não use essas configurações em produção.
 
 Erros do servidor em toda a rodada (10 restarts e 26 jogadores): só a chave
 Fluent duplicada `verb-categories-blood-cult`, corrigida na PR #19.
@@ -287,12 +316,15 @@ Nenhuma delas estava integrada quando este relatório foi escrito.
 Servidor (Release, sem lobby e sem auto-pausa, senão o tick para sem jogadores):
 
 ```bash
+cd bin/Content.Server   # saída da build feita na raiz do repositório
 dotnet Content.Server.dll --cvar game.lobbyenabled=false \
   --cvar game.auto_pause_empty=false --cvar net.port=1212
 ```
 
-Comandos digitados no console do servidor (`<grid>` é o primeiro "Adding grid"
-depois de "Starting round!" no log):
+Comandos digitados no console do servidor. `<grid>` precisa ser o **`NetEntity`**
+do grid da estação, não o `EntityUid` do log "Adding grid": `spawn` e `fillgas`
+leem o argumento como `NetEntity`, e os dois números não coincidem. Confira com
+um admin conectado (por exemplo, com o VV no grid) antes de usar.
 
 | Cenário | Comandos |
 |---|---|
@@ -300,8 +332,8 @@ depois de "Starting round!" no log):
 | Entidades | `entities count` |
 | Mobs com IA (degraus de 500) | 125 vezes cada: `spawn MobCarp <grid>`, `spawn MobMonkey <grid>`, `spawn MobRatKing <grid>`, `spawn MobSkeletonPirate <grid>`; 20 s de espera e 20 s de medição |
 | Baralhos | `restartroundnow`, depois 1000 vezes `spawn RMCPlayingCardDeck <grid>` |
-| Explosões | 30 vezes `explosion 400 2 40` |
-| Plasma e ignição | `fillgas <grid> Plasma 50` e depois `explosion 300 2 30` para acender |
+| Explosões | **não roda do console do servidor**; precisa de admin conectado: `explosion 400 2 40 <x> <y> <mapId>` com x, y dentro do grid |
+| Plasma e ignição | `fillgas <grid-NetEntity> Plasma 50`, conferir que o gás entrou (atmos debug ou analisador), depois ignição por admin conectado |
 | 30 mil itens | `restartroundnow`, depois 30 000 `spawn` alternando `RMCPlayingCardDeck`, `Crowbar`, `Wrench`, `FoodBanana` em lotes de 1000 |
 | Até o crash | lotes de 2000 mobs (mesma mistura de 4 protótipos) até o processo morrer |
 | Perfil de CPU | `dotnet-trace collect -p <pid> --profile dotnet-sampled-thread-time --duration 00:00:00:20`, depois `dotnet-trace report <arquivo> topN -n 30 [--inclusive]` |
