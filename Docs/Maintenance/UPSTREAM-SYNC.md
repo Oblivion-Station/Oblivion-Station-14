@@ -47,7 +47,18 @@ Os syncs aplicam o **delta desde o último SHA integrado**, em PR comum com squa
             <(git diff --name-only <último> <nova> | sort)
    ```
 
-   A lista precisa sair vazia; cada arquivo listado deve voltar ao conteúdo da `master` (`git checkout master -- <arquivo>`) ou ter o motivo registrado na PR. Para os arquivos do delta, `git diff <nova> HEAD -- <arquivo>` precisa mostrar só as alterações do fork.
+   A lista precisa sair vazia; cada arquivo listado deve voltar ao conteúdo da `master` (`git checkout master -- <arquivo>`) ou ter o motivo registrado na PR. O `checkout` muda só o índice e o worktree: **commite a restauração** antes de repetir a conferência, senão o `git diff master HEAD` continua mostrando o arquivo.
+
+   Os arquivos **do delta** também precisam de conferência, porque o cherry-pick pode perder uma alteração do fork quando o upstream muda um trecho e depois desfaz. Para cada arquivo do delta, monte o resultado esperado com uma mesclagem de três vias (fork na `master`, base `<último>`, upstream `<nova>`) e compare com o da branch:
+
+   ```bash
+   for f in $(git diff --name-only <último> <nova>); do
+     git merge-file -p <(git show master:"$f") <(git show <último>:"$f") <(git show <nova>:"$f") \
+       | diff -q - <(git show HEAD:"$f") >/dev/null || echo "$f"
+   done
+   ```
+
+   Cada arquivo listado tem diferença entre o esperado e o resultado do cherry-pick: revise e corrija antes de seguir (arquivos com conflito na mesclagem também aparecem e precisam de revisão manual; arquivos adicionados ou removidos no delta são conferidos à parte com `git diff --name-status`).
 7. Abrir a PR registrando `<último>`, `<nova>` e o pin do engine. Depois do merge, atualizar a tabela "Último sync" com `<nova>`.
 
 Não usar `git merge upstream/master` nem o merge-base calculado pelo git: eles reaplicam o histórico que já entrou.

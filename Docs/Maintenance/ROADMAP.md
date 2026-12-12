@@ -27,7 +27,7 @@ Ordem de execução conforme a missão (seção 14). Marcar como concluído some
 
 1. **Tutorial para jogadores novos.** Hoje só existe o Guidebook (`Resources/ServerInfo/Guidebook`). Falta definir o formato: rodada guiada num mapa próprio, dicas contextuais na primeira rodada ou páginas novas no Guidebook. Conteúdo novo vai em `_Oblivion`.
 2. **Mais idiomas.** Situação atual: en-US e pt-BR completos (cerca de 2 300 arquivos `.ftl` cada), ru-RU com 3 arquivos. O en-US é o canônico; cada idioma novo precisa acompanhar os syncs do Trauma.
-3. **Chinês (zh-CN).** Além da tradução, precisa de **fonte com glifos CJK**: as fontes atuais (Noto Sans e afins) cobrem só latim, grego e cirílico, então o texto apareceria em branco. Caminho provável: incluir Noto Sans SC (licença OFL) como fallback nas fontes de UI e chat, conferindo tamanho do download e a licença em `LICENSE-AUDIT.md`.
+3. **Chinês (zh-CN).** Além da tradução, precisa de fonte com glifos CJK. A **Noto Sans SC já está no repositório** (`Resources/Fonts/NotoSans/NotoSansSC-*.ttf`) e na `StyleBase` antiga, mas faltava na `NotoFontFamilyStack` nova, então o chinês sairia em branco nessas telas. A PR #23 inclui a fonte nessa pilha; falta conferir na tela os outros caminhos (chat, balões de fala, overlays com `VectorFont` próprio).
 
 ## Histórico de PRs
 
