@@ -211,6 +211,10 @@
   parent: [ OrganBaseTail, OrganProtogenExternal ]
   id: OrganProtogenTail
   components:
+  # Sprite da cauda solta (arrancada); o parts.rsi não tem o estado "tail" que o OrganBaseTail usa.
+  - type: Sprite
+    sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: tail_protogen
   - type: VisualOrgan
     data:
       sprite: _Trauma/empty.rsi
