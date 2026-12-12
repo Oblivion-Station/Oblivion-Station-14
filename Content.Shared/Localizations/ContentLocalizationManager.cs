@@ -28,6 +28,11 @@ namespace Content.Shared.Localizations
         public static readonly string[] SupportedCultures = ["pt-BR", "en-US", "zh-CN", "es-ES", "ru-RU"];
 
         /// <summary>
+        /// Idioma em uso, definido em <see cref="Initialize"/>; usado na formatação de números.
+        /// </summary>
+        private string _activeCulture = DefaultCulture;
+
+        /// <summary>
         /// Custom format strings used for parsing and displaying minutes:seconds timespans.
         /// </summary>
         public static readonly string[] TimeSpanMinutesFormats = new[]
@@ -48,6 +53,7 @@ namespace Content.Shared.Localizations
                 cultureName = DefaultCulture;
             }
 
+            _activeCulture = cultureName;
             var culture = new CultureInfo(cultureName);
             var fallbackCulture = new CultureInfo(FallbackCulture);
 
@@ -112,7 +118,7 @@ namespace Content.Shared.Localizations
         {
             var number = ((LocValueNumber) args.Args[0]).Value * 100;
             var maxDecimals = (int)Math.Floor(((LocValueNumber) args.Args[1]).Value);
-            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(Culture)).Clone();
+            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(_activeCulture)).Clone();
             formatter.NumberDecimalDigits = maxDecimals;
             return new LocValueString(string.Format(formatter, "{0:N}", number).TrimEnd('0').TrimEnd(char.Parse(formatter.NumberDecimalSeparator)) + "%");
         }
@@ -121,7 +127,7 @@ namespace Content.Shared.Localizations
         {
             var number = ((LocValueNumber) args.Args[0]).Value;
             var maxDecimals = (int)Math.Floor(((LocValueNumber) args.Args[1]).Value);
-            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(Culture)).Clone();
+            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(_activeCulture)).Clone();
             formatter.NumberDecimalDigits = maxDecimals;
             return new LocValueString(string.Format(formatter, "{0:N}", number).TrimEnd('0').TrimEnd(char.Parse(formatter.NumberDecimalSeparator)));
         }

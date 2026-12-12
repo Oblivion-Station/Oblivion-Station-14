@@ -20,7 +20,6 @@ from pathlib import Path
 ROOT = Path("Resources/Locale")
 CANON = "en-US"
 DEF = re.compile(r"^﻿?(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=(.*)$")
-SELECTOR = re.compile(r"\{[^{}]*->")
 VAR = re.compile(r"\{\s*\$([A-Za-z][A-Za-z0-9_-]*)")
 
 
@@ -64,8 +63,35 @@ def structure_errors(text: str) -> list[str]:
                 depth = 0
     if depth:
         errors.append("'{' sem '}'")
-    if SELECTOR.search(text) and "*[" not in text:
-        errors.append("seletor sem variante padrão *[...]")
+    errors.extend(selector_errors(text))
+    return errors
+
+
+def selector_errors(text: str) -> list[str]:
+    """Cada seletor { $x -> ... } precisa da própria variante padrão *[...].
+
+    Para cada placeable, tira os placeables internos (que são checados à parte)
+    e procura '*[' só no nível dele."""
+    errors = []
+    stack: list[int] = []
+    for i, ch in enumerate(text):
+        if ch == "{":
+            stack.append(i)
+        elif ch == "}" and stack:
+            start = stack.pop()
+            body = text[start + 1:i]
+            # remove placeables internos
+            flat, depth = [], 0
+            for c in body:
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth -= 1
+                elif depth == 0:
+                    flat.append(c)
+            flat = "".join(flat)
+            if "->" in flat and "*[" not in flat:
+                errors.append("seletor sem variante padrão *[...]")
     return errors
 
 
