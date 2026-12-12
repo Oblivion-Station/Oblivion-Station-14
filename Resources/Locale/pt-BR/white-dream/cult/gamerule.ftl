@@ -9,18 +9,18 @@ blood-cult-role-greeting = A Geômetra de Sangue, Nar'Sie, enviou vários de seu
     Você deve trabalhar com seus irmãos para invocar o avatar de sua deusa eldritch!
     Sacrifique o alvo marcado e rasgue o véu para invocar Nar'Sie. A discrição é sua maior aliada.
 
-blood-cult-role-briefing-short = Use a ação Comunhão para falar com seus irmãos em qualquer lugar da estação.
+wd-blood-cult-role-briefing-short = Use a ação Comunhão para falar com seus irmãos em qualquer lugar da estação.
     Estude o véu para ver o estado do culto, seus objetivos e onde o véu está fino.
 blood-cult-role-briefing-rending-locations = O véu pode ser rasgado {$location}, {$coordinates}
 blood-cult-role-briefing-rending-site = O véu é fino { $location }.
 blood-cult-role-briefing-emergency-rending = Podemos desenhar mais {$amount} runas de rasgo ou apocalipse!
 
-objective-issuer-blood-cult = [color=red]A Geômetra de Sangue[/color]
-blood-cult-condition-win = O Culto de Sangue invocou com sucesso sua Deusa Eldritch!
-blood-cult-condition-draw = Ambos os lados foram destruídos.
-blood-cult-condition-failure = A tripulação conseguiu impedir o rasgo da realidade!
+wd-objective-issuer-blood-cult = [color=red]A Geômetra de Sangue[/color]
+wd-blood-cult-condition-win = O Culto de Sangue invocou com sucesso sua Deusa Eldritch!
+wd-blood-cult-condition-draw = Ambos os lados foram destruídos.
+wd-blood-cult-condition-failure = A tripulação conseguiu impedir o rasgo da realidade!
 
-blood-cultists-list-start = Os membros do Culto de Sangue eram:
+wd-blood-cultists-list-start = Os membros do Culto de Sangue eram:
 blood-cultists-list-name = [color=White]{ $name }[/color] ([color=gray]{ $user }[/color])
 
 blood-cult-ui-roundstart-title = Culto de Sangue de Nar'Si
@@ -47,7 +47,7 @@ cult-ascension-rending-unlocked = Somos fortes o bastante para rasgar o véu. A 
 cult-ascension-marked = A marca dela está sobre nós. Não há mais como se esconder.
 
 role-subtype-blood-cultist = Cultista de Sangue
-verb-categories-blood-cult = Magias de Sangue
+wd-verb-categories-blood-cult = Magias de Sangue
 
 # Whiskey - os olhos vermelhos ganharam o mesmo aviso que o halo ja tinha, e as marcas agora
 # sao permanentes depois que aparecem.

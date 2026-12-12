@@ -46,7 +46,7 @@ public sealed partial class TimedFactorySystem : EntitySystem
         if (cooldown > 0)
         {
             args.Cancel();
-            _popup.PopupEntity(Loc.GetString("timed-factory-cooldown", ("cooldown", cooldown)), factory, args.User);
+            _popup.PopupEntity(Loc.GetString("wd-timed-factory-cooldown", ("cooldown", cooldown)), factory, args.User);
         }
 
         if (_ui.IsUiOpen(factory.Owner, RadialSelectorUiKey.Key))

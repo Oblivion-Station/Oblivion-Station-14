@@ -286,7 +286,7 @@ public sealed partial class CultRuneBaseSystem : EntitySystem
         var gridUid = transform.GridUid;
         if (!gridUid.HasValue)
         {
-            _popup.PopupEntity(Loc.GetString("cult-rune-cant-draw"), uid, uid);
+            _popup.PopupEntity(Loc.GetString("wd-cult-rune-cant-draw"), uid, uid);
             return false;
         }
 

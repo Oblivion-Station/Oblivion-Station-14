@@ -50,7 +50,7 @@ verb-categories-select-type = Select Type
 verb-categories-fax = Set Destination
 verb-categories-power-level = Power Level
 verb-categories-adjust = Adjust
-verb-categories-blood-cult = Blood Spells
+wd-verb-categories-blood-cult = Blood Spells
 verb-categories-select-target = Set Target
 
 verb-common-toggle-light = Toggle light

@@ -1,1 +1,1 @@
-timed-factory-cooldown = A estrutura está se recarregando. Tempo restante: {$cooldown}
+wd-timed-factory-cooldown = A estrutura está se recarregando. Tempo restante: {$cooldown}
