@@ -9,18 +9,28 @@ namespace Content.Shared._RMC14.PlayingCards;
 /// Componente para uma mão ou pilha de cartas.
 /// Portado do RMC-14 (PR #9173).
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(SharedPlayingCardSystem))]
 public sealed partial class PlayingCardHandComponent : Component
 {
-    [DataField, AutoNetworkedField]
+    // Oblivion: estado manual por sessão (SharedPlayingCardSystem.State.cs).
+    public override bool SessionSpecific => true;
+
+    [DataField]
     public List<int> Cards = new();
 
     [DataField]
     public int MaxCards = 52;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public bool FaceUp;
+
+    /// <summary>
+    /// Oblivion: no cliente, falso quando o servidor escondeu as cartas.
+    /// No servidor é sempre verdadeiro.
+    /// </summary>
+    [ViewVariables]
+    public bool Known = true;
 
     [DataField]
     public SoundSpecifier? ShuffleSound = new SoundPathSpecifier("/Audio/_RMC14/Handling/paper_drop.ogg");

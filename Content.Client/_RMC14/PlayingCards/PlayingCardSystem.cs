@@ -2,7 +2,6 @@
 // Portado de https://github.com/RMC-14/RMC-14 (PR #9173)
 using System.Numerics;
 using Content.Shared._RMC14.PlayingCards;
-using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -34,18 +33,9 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
 
         _spriteQuery = GetEntityQuery<SpriteComponent>();
 
-        SubscribeLocalEvent<PlayingCardComponent, AfterAutoHandleStateEvent>(OnCardStateChanged);
-        SubscribeLocalEvent<PlayingCardDeckComponent, AfterAutoHandleStateEvent>(OnDeckStateChanged);
-        SubscribeLocalEvent<PlayingCardHandComponent, AfterAutoHandleStateEvent>(OnHandStateChanged);
-
         SubscribeLocalEvent<PlayingCardComponent, ComponentStartup>(OnCardStartup);
         SubscribeLocalEvent<PlayingCardDeckComponent, ComponentStartup>(OnDeckStartup);
         SubscribeLocalEvent<PlayingCardHandComponent, ComponentStartup>(OnHandStartup);
-
-        SubscribeLocalEvent<PlayingCardComponent, GotEquippedHandEvent>(OnCardEquippedHand);
-        SubscribeLocalEvent<PlayingCardComponent, GotUnequippedHandEvent>(OnCardUnequippedHand);
-        SubscribeLocalEvent<PlayingCardHandComponent, GotEquippedHandEvent>(OnHandEquippedHand);
-        SubscribeLocalEvent<PlayingCardHandComponent, GotUnequippedHandEvent>(OnHandUnequippedHand);
     }
 
     private void OnCardStartup(Entity<PlayingCardComponent> ent, ref ComponentStartup args)
@@ -53,7 +43,9 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
         UpdateCardSprite(ent);
     }
 
-    private void OnCardStateChanged(Entity<PlayingCardComponent> ent, ref AfterAutoHandleStateEvent args)
+    // Oblivion: chamado pelo sistema compartilhado ao aplicar o estado de rede
+    // e quando alguém pega ou solta a carta.
+    protected override void OnCardStateApplied(Entity<PlayingCardComponent> ent)
     {
         try
         {
@@ -65,23 +57,13 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
         }
     }
 
-    private void OnCardEquippedHand(Entity<PlayingCardComponent> ent, ref GotEquippedHandEvent args)
-    {
-        UpdateCardSprite(ent);
-    }
-
-    private void OnCardUnequippedHand(Entity<PlayingCardComponent> ent, ref GotUnequippedHandEvent args)
-    {
-        UpdateCardSprite(ent);
-    }
-
     private void UpdateCardSprite(Entity<PlayingCardComponent> ent)
     {
         if (!_spriteQuery.TryComp(ent, out var sprite))
             return;
 
         // Verificar se o sprite da carta deve ser escondido (quando segurada por outra pessoa)
-        var showFaceUp = ent.Comp.FaceUp;
+        var showFaceUp = ent.Comp.FaceUp && ent.Comp.Known;
         if (showFaceUp &&
             _container.TryGetContainingContainer(ent.Owner, out var container) &&
             container.Owner != _player.LocalEntity &&
@@ -106,7 +88,7 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
         UpdateDeckSprite(ent);
     }
 
-    private void OnDeckStateChanged(Entity<PlayingCardDeckComponent> ent, ref AfterAutoHandleStateEvent args)
+    protected override void OnDeckStateApplied(Entity<PlayingCardDeckComponent> ent)
     {
         try
         {
@@ -137,7 +119,7 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
         UpdateHandSprite(ent);
     }
 
-    private void OnHandStateChanged(Entity<PlayingCardHandComponent> ent, ref AfterAutoHandleStateEvent args)
+    protected override void OnHandStateApplied(Entity<PlayingCardHandComponent> ent)
     {
         try
         {
@@ -149,16 +131,6 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
         {
             Log.Error($"Error in OnHandStateChanged: {e}");
         }
-    }
-
-    private void OnHandEquippedHand(Entity<PlayingCardHandComponent> ent, ref GotEquippedHandEvent args)
-    {
-        UpdateHandSprite(ent);
-    }
-
-    private void OnHandUnequippedHand(Entity<PlayingCardHandComponent> ent, ref GotUnequippedHandEvent args)
-    {
-        UpdateHandSprite(ent);
     }
 
     private void UpdateHandSprite(Entity<PlayingCardHandComponent> ent)
@@ -188,7 +160,7 @@ public sealed partial class PlayingCardSystem : SharedPlayingCardSystem
         var totalWidth = (cardsToShow - 1) * CardFanOffset;
         var startOffset = -totalWidth / 2f;
 
-        var showFaceUp = ent.Comp.FaceUp;
+        var showFaceUp = ent.Comp.FaceUp && ent.Comp.Known;
         if (showFaceUp &&
             _container.TryGetContainingContainer(ent.Owner, out var container) &&
             container.Owner != _player.LocalEntity &&
