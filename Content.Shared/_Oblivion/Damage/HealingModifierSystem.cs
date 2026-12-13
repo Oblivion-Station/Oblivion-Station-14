@@ -8,9 +8,9 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._Oblivion.Damage;
 
-public sealed class HealingModifierSystem : EntitySystem
+public sealed partial class HealingModifierSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private EntityQuery<HealingModifierComponent> _query;
     private EntityQuery<BodyComponent> _bodyQuery;
