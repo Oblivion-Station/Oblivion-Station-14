@@ -183,7 +183,7 @@ public sealed class ProtogenTest : GameTest
                 Assert.That(trait.Cost, Is.EqualTo(1), trait.ID);
                 Assert.That(trait.IncludedSpecies.Select(s => s.Id), Is.EquivalentTo(new[] { "Protogen" }), trait.ID);
 
-                var nome = factory.GetComponentName<IntrinsicModifiersComponent>();
+                var nome = factory.GetComponentName(typeof(IntrinsicModifiersComponent));
                 Assert.That(trait.Components.TryGetValue(nome, out var reg), trait.ID);
                 var comp = (IntrinsicModifiersComponent) reg!.Component;
 
