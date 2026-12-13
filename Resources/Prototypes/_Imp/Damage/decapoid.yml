@@ -7,3 +7,5 @@
     Slash: .8
     Piercing: .8
     Heat: 1.2
+  # Oblivion: como os conjuntos de espécie do Trauma, munição perfurante fura armadura, não a espécie.
+  ignoreArmorPierceFlags: All
