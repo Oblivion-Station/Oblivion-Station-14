@@ -29,3 +29,15 @@ marking-ProtogenMediumArmor = Placas do corpo
 marking-ProtogenMediumArmor-medium = Placas do corpo
 marking-ProtogenLights = Luzes do corpo
 marking-ProtogenLights-body = Luzes do corpo
+
+trait-category-protogen-frame = Frame de Protogen
+trait-protogen-frame-hermes-name = Frame Hermes (leve)
+trait-protogen-frame-hermes-desc = 5% mais rápido, 15% mais dano de corte, perfuração e balístico.
+trait-protogen-frame-medium-name = Frame médio
+trait-protogen-frame-medium-desc = 10% menos dano de corte e 5% menos contundente; corre 5% mais devagar.
+trait-protogen-frame-hecate-name = Frame Hécate
+trait-protogen-frame-hecate-desc = 15% menos dano de veneno, radiação e celular; corre 10% mais devagar.
+trait-protogen-frame-heavy-name = Frame pesado
+trait-protogen-frame-heavy-desc = 25% menos corte, 10% menos perfuração e balístico, 15% menos contundente; corre 25% e anda 15% mais devagar.
+trait-protogen-frame-nyx-name = Frame Nyx
+trait-protogen-frame-nyx-desc = 20% menos dano de calor e 15% menos de frio; corre 10% e anda 5% mais devagar.

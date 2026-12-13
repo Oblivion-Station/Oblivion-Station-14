@@ -29,3 +29,15 @@ marking-ProtogenMediumArmor = Body plating
 marking-ProtogenMediumArmor-medium = Body plating
 marking-ProtogenLights = Body lights
 marking-ProtogenLights-body = Body lights
+
+trait-category-protogen-frame = Protogen frame
+trait-protogen-frame-hermes-name = Hermes frame (light)
+trait-protogen-frame-hermes-desc = 5% faster, 15% more slash, piercing and ballistic damage.
+trait-protogen-frame-medium-name = Medium frame
+trait-protogen-frame-medium-desc = 10% less slash and 5% less blunt damage; sprints 5% slower.
+trait-protogen-frame-hecate-name = Hecate frame
+trait-protogen-frame-hecate-desc = 15% less poison, radiation and cellular damage; sprints 10% slower.
+trait-protogen-frame-heavy-name = Heavy frame
+trait-protogen-frame-heavy-desc = 25% less slash, 10% less piercing and ballistic, 15% less blunt; sprints 25% and walks 15% slower.
+trait-protogen-frame-nyx-name = Nyx frame
+trait-protogen-frame-nyx-desc = 20% less heat and 15% less cold damage; sprints 10% and walks 5% slower.

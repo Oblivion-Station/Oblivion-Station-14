@@ -453,6 +453,7 @@
     - Silicon
     tags:
     - SiliconEmotes
+    - MachineEmotes # Oblivion - Protogen
   chatTriggers:
     - buzzing
     - buzz
@@ -556,6 +557,7 @@
     - Explosive
     tags:
     - SiliconEmotes
+    - MachineEmotes # Oblivion - Protogen
   chatTriggers:
     - beep
     - beeps
@@ -573,6 +575,7 @@
     - Silicon
     tags:
     - SiliconEmotes
+    - MachineEmotes # Oblivion - Protogen
   chatTriggers:
     - chime
     - chimes
@@ -590,6 +593,7 @@
     - Silicon
     tags:
     - SiliconEmotes
+    - MachineEmotes # Oblivion - Protogen
   chatTriggers:
     - buzztwice
     - buzzstwice
@@ -613,6 +617,7 @@
     - Silicon
     tags:
     - SiliconEmotes
+    - MachineEmotes # Oblivion - Protogen
   chatTriggers:
     - ping
     - pings

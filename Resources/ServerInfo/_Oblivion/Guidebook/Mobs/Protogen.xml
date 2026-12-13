@@ -1,0 +1,28 @@
+<Document>
+  # Protogens
+
+  <Box>
+    <GuideEntityEmbed Entity="MobProtogen" Caption=""/>
+  </Box>
+
+  Protogens não são bem uma espécie: são pessoas que trocaram tanto do corpo por cibernética que não dá mais para chamar de humano, nem de robô. O rosto é um visor de LED, a voz sai sintetizada e metade do corpo se conserta com solda.
+
+  ## Características
+
+  - Recebem [color=#8147ff]25% mais dano de Choque[/color], [color=#ffa500]20% mais dano de Calor[/color] e [color=#FF3636]10% mais dano Contundente[/color], mas [color=#1e90ff]metade do dano de Frio[/color].
+  - [color=red]Toda cura rende metade[/color]: remédio, pomada, regeneração e solda. Em troca, a solda conserta dano bruto, inclusive em si mesmo (duas vezes mais devagar).
+  - [color=red]EMP é perigoso[/color]: derruba por 3 segundos, larga o que estiver nas mãos, cega por 2 segundos, deixa lento por 10 segundos e dá choque.
+  - Falam Tau-Ceti Básico e RobotTalk, a linguagem dos robôs, e conseguem bipar, apitar e zumbir.
+
+  ## Frames
+
+  O frame é a estrutura cibernética do corpo. Escolha um, ou nenhum, na aba de traços da criação de personagem.
+
+  - [bold]Hermes (leve)[/bold]: [color=#03fce7]5% mais rápido[/color], mas [color=#65807d]15% mais dano de Corte, Perfuração e Balístico[/color].
+  - [bold]Médio[/bold]: [color=#65807d]10% menos dano de Corte[/color] e [color=#FF3636]5% menos Contundente[/color]; corre [color=#fc0303]5% mais devagar[/color].
+  - [bold]Hécate[/bold]: [color=#64ffe6]15% menos dano de Veneno, Radiação e Celular[/color]; corre [color=#fc0303]10% mais devagar[/color].
+  - [bold]Pesado[/bold]: [color=#65807d]25% menos Corte[/color], [color=#b9bf93]10% menos Perfuração e Balístico[/color], [color=#FF3636]15% menos Contundente[/color]; corre [color=#fc0303]25% mais devagar[/color] e anda 15% mais devagar.
+  - [bold]Nyx[/bold]: [color=#ffa500]20% menos Calor[/color] e [color=#1e90ff]15% menos Frio[/color]; corre [color=#fc0303]10% mais devagar[/color] e anda 5% mais devagar.
+
+  Munição perfurante atravessa o frame como atravessa armadura.
+</Document>

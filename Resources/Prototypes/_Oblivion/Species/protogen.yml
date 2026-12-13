@@ -10,3 +10,10 @@
   dollPrototype: AppearanceProtogen
   defaultSkinTone: "#ffda93"
   skinColoration: Hues
+  defaultSoundsBySex:
+  - MaleProtogen
+  - FemaleProtogen
+  - MaleProtogen
+  voices:
+  - MaleProtogen
+  - FemaleProtogen
