@@ -34,6 +34,8 @@ public sealed class ProtogenTest : GameTest
     private const string Mob = "MobProtogen";
     private static readonly ProtoId<DamageTypePrototype> Blunt = "Blunt";
     private static readonly ProtoId<DamageTypePrototype> Shock = "Shock";
+    private static readonly ProtoId<EmotePrototype> Beep = "Beep";
+    private static readonly ProtoId<TraitCategoryPrototype> CategoriaFrame = "ProtogenFrame";
 
     [Test]
     public async Task EmpDerrubaMachucaEDeixaLento()
@@ -155,7 +157,7 @@ public sealed class ProtogenTest : GameTest
                 Assert.That(chat.AllowedToUseEmote(protogen, emote), $"Protogen deveria poder usar {id}");
             }
 
-            Assert.That(chat.AllowedToUseEmote(humano, Server.ProtoMan.Index<EmotePrototype>("Beep")), Is.False,
+            Assert.That(chat.AllowedToUseEmote(humano, Server.ProtoMan.Index(Beep)), Is.False,
                 "a tag nova não pode vazar para outras espécies");
         });
     }
@@ -169,11 +171,11 @@ public sealed class ProtogenTest : GameTest
     {
         await Server.WaitAssertion(() =>
         {
-            var categoria = Server.ProtoMan.Index<TraitCategoryPrototype>("ProtogenFrame");
+            var categoria = Server.ProtoMan.Index(CategoriaFrame);
             Assert.That(categoria.MaxTraitPoints, Is.EqualTo(1));
 
             var frames = Server.ProtoMan.EnumeratePrototypes<TraitPrototype>()
-                .Where(t => t.Category?.Id == "ProtogenFrame")
+                .Where(t => t.Category == CategoriaFrame)
                 .ToList();
             Assert.That(frames, Has.Count.GreaterThanOrEqualTo(3));
 
