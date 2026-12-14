@@ -34,6 +34,11 @@ public sealed partial class IntrinsicModifiersSystem : EntitySystem
 
     private void OnRefreshSpeed(Entity<IntrinsicModifiersComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
+        // No ComponentShutdown o componente ainda está na entidade; sem isto o refresh
+        // de saída aplicaria o modificador de novo e a velocidade não voltaria.
+        if (ent.Comp.LifeStage >= ComponentLifeStage.Stopping)
+            return;
+
         args.ModifySpeed(ent.Comp.WalkSpeedModifier, ent.Comp.SprintSpeedModifier);
     }
 
