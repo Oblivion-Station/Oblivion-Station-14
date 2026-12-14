@@ -12,7 +12,8 @@ namespace Content.Shared._Oblivion.Damage;
 /// <remarks>
 /// Vai no mob. Em corpo com partes a cura chega por dois caminhos, e os dois são cobertos:
 /// pelo mob, que depois divide entre as partes (ChangeDamage), e direto em cada parte
-/// (HealEvenly, HealDistributed, usados pela solda e por vários químicos).
+/// (HealEvenly, HealDistributed, usados pela solda e por vários químicos). Nesses dois a
+/// quantia pedida é reduzida antes de cada parte limitar a cura ao dano que tem.
 /// Inspirado no UniversalHealModifier de Far Horizons, que mexia no DamageableSystem;
 /// aqui ele só escuta o BeforeDamageChangedEvent, que já existe.
 /// </remarks>
@@ -38,4 +39,11 @@ public sealed partial class HealingModifierComponent : Component
     /// </summary>
     [ViewVariables]
     public Robust.Shared.Timing.GameTick RoutingTick;
+
+    /// <summary>
+    /// Maior que zero enquanto um HealEvenly/HealDistributed do corpo reparte entre as
+    /// partes uma cura já reduzida. Ligado e desligado em volta do laço, com finally.
+    /// </summary>
+    [ViewVariables]
+    public int BodyHealDepth;
 }
