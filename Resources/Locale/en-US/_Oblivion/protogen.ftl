@@ -40,4 +40,4 @@ trait-protogen-frame-hecate-desc = 15% less poison, radiation and cellular damag
 trait-protogen-frame-heavy-name = Heavy frame
 trait-protogen-frame-heavy-desc = 25% less slash, 10% less piercing and ballistic, 15% less blunt; sprints 25% and walks 15% slower.
 trait-protogen-frame-nyx-name = Nyx frame
-trait-protogen-frame-nyx-desc = 20% less heat and 15% less cold damage; sprints 10% and walks 5% slower.
+trait-protogen-frame-nyx-desc = 20% less heat and 15% less cold damage from weapons and burning; does not reduce damage from ambient temperature. Sprints 10% and walks 5% slower.

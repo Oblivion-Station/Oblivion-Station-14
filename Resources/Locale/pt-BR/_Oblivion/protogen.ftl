@@ -40,4 +40,4 @@ trait-protogen-frame-hecate-desc = 15% menos dano de veneno, radiação e celula
 trait-protogen-frame-heavy-name = Frame pesado
 trait-protogen-frame-heavy-desc = 25% menos corte, 10% menos perfuração e balístico, 15% menos contundente; corre 25% e anda 15% mais devagar.
 trait-protogen-frame-nyx-name = Frame Nyx
-trait-protogen-frame-nyx-desc = 20% menos dano de calor e 15% menos de frio; corre 10% e anda 5% mais devagar.
+trait-protogen-frame-nyx-desc = 20% menos dano de calor e 15% menos de frio vindos de armas e de fogo; não reduz o dano da temperatura do ambiente. Corre 10% e anda 5% mais devagar.

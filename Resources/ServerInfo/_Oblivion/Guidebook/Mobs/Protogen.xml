@@ -22,7 +22,7 @@
   - [bold]Médio[/bold]: [color=#65807d]10% menos dano de Corte[/color] e [color=#FF3636]5% menos Contundente[/color]; corre [color=#fc0303]5% mais devagar[/color].
   - [bold]Hécate[/bold]: [color=#64ffe6]15% menos dano de Veneno, Radiação e Celular[/color]; corre [color=#fc0303]10% mais devagar[/color].
   - [bold]Pesado[/bold]: [color=#65807d]25% menos Corte[/color], [color=#b9bf93]10% menos Perfuração e Balístico[/color], [color=#FF3636]15% menos Contundente[/color]; corre [color=#fc0303]25% mais devagar[/color] e anda 15% mais devagar.
-  - [bold]Nyx[/bold]: [color=#ffa500]20% menos Calor[/color] e [color=#1e90ff]15% menos Frio[/color]; corre [color=#fc0303]10% mais devagar[/color] e anda 5% mais devagar.
+  - [bold]Nyx[/bold]: [color=#ffa500]20% menos Calor[/color] e [color=#1e90ff]15% menos Frio[/color]; corre [color=#fc0303]10% mais devagar[/color] e anda 5% mais devagar. Vale contra armas e contra pegar fogo; o calor ou frio do ambiente (sala quente, espaço) ignora resistências e não é reduzido.
 
   Munição perfurante atravessa o frame como atravessa armadura.
 </Document>
