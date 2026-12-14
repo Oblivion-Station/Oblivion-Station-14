@@ -2,7 +2,7 @@
 # Oblivion: vozes do Protogen. Base humana, mais os sons de máquina que a parte
 # robótica permite (mesmos arquivos do UnisexSilicon).
 
-- type: tag
+- type: Tag
   id: MachineEmotes # Libera bipe, sino, zumbido e ping sem tirar os emotes de mão, ao contrário do SiliconEmotes.
 
 - type: emoteSounds
