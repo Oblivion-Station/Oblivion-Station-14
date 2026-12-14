@@ -61,6 +61,7 @@ O Trauma subiu limites e mudou pesos. Estes são os mínimos efetivos, já com o
 
 | Preset | Peso no Secret | Mínimo de jogadores |
 |---|---|---|
+| Survival | 0,02 | nenhum (só eventos: meteoros, tráfego, variações) |
 | Traitor | 0,15 | 5 |
 | Heretics | 0,15 | 15 |
 | Spies | 0,10 | 15 ("Spy is locked behind higher pop, 15p") |
@@ -74,7 +75,9 @@ O Trauma subiu limites e mudou pesos. Estes são os mínimos efetivos, já com o
 | CosmicCult | 0,05 | 35 |
 | WhiteDreamBloodCult (Whiskey) | só por votação | 30 |
 
-Além disso, desde o #13 jogador que não deu pronto conta como meio jogador para esses mínimos ("Unreadied players count as half a player"). Com menos de 15 prontos, o Secret só consegue rodar Traitor. Com menos de 20, roda Traitor, Heretics e Spies. O servidor da Oblivion não aparece na lista pública do hub, então não há dado de população para decidir. **Isto fica com a administração**, no mesmo formato da decisão do culto na Whiskey: com a população típica em mãos, baixar os mínimos de Revolutionary e Nukeops ou mexer nos pesos.
+Os mínimos são comparados com a **contagem efetiva de jogadores**, não com os prontos. Desde o #13, quem está no servidor e não deu pronto conta como meio jogador ("Unreadied players count as half a player"): efetivos = prontos + (não prontos ÷ 2), com divisão inteira (`ReadyPlayerCountEffective`, em `Content.Server/GameTicking/ServerGameTicker.Trauma.cs`). O Secret usa esse número para sortear, e a checagem do início da rodada usa o mesmo. Exemplo: 14 prontos e 2 não prontos dão 15 efetivos, então Heretics e Spies já podem sair com 14 pessoas prontas.
+
+Em jogadores efetivos: abaixo de 5, o Secret só consegue rodar Survival; de 5 a 14, Traitor ou Survival (pesos 0,15 e 0,02, ou seja, Traitor em cerca de 88% das rodadas); de 15 a 19, entram Heretics e Spies. O servidor da Oblivion não aparece na lista pública do hub, então não há dado de população para decidir. **Isto fica com a administração**, no mesmo formato da decisão do culto na Whiskey: com a população típica em mãos, baixar os mínimos de Revolutionary e Nukeops ou mexer nos pesos.
 
 ### 5. Outras mudanças do Trauma com efeito num servidor LRP
 
