@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Oblivion.NPC;
+using Content.Server.NPC.HTN;
 using Content.Server.Damage.Systems;
 using Content.Shared._Oblivion.CCVar;
 using Content.Shared.Damage;
@@ -76,6 +77,8 @@ public sealed class NPCProximitySleepTest : InteractionTest
             Assert.That(Acordado(perto), "NPC perto do jogador não pode dormir.");
             Assert.That(Acordado(longe), Is.False, "NPC longe do jogador deveria dormir.");
             Assert.That(DormindoPorDistancia(longe), "O sono deveria ser marcado como nosso.");
+            Assert.That(SEntMan.GetComponent<HTNComponent>(longe).PlanningJob, Is.Null,
+                "Planejamento em andamento deveria ser cancelado ao dormir.");
         });
 
         await Server.WaitPost(() => SEntMan.System<MobStateSystem>().ChangeMobState(morto, MobState.Dead));

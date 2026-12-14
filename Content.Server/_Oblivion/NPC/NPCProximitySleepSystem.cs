@@ -130,6 +130,7 @@ public sealed partial class NPCProximitySleepSystem : EntitySystem
                     continue;
 
                 _npc.SleepNPC(uid, htn);
+                CancelPlanning(htn);
                 sleep ??= EnsureComp<NPCProximitySleepComponent>(uid);
                 sleep.Sleeping = true;
                 continue;
@@ -159,6 +160,19 @@ public sealed partial class NPCProximitySleepSystem : EntitySystem
             return;
 
         _npc.WakeNPC(ent, htn);
+    }
+
+    /// <summary>
+    /// O SleepNPC do upstream não cancela o planejamento em andamento: o job continua na
+    /// fila do HTNSystem gastando CPU para um NPC que não vai usar o plano. Medido numa VM:
+    /// 1000 NPCs adormecidos de uma vez deixaram o NPCSystem em ~100 ms/s sem nenhum ativo.
+    /// Mesmo cancelamento que o HTNSystem faz ao desligar o HTN.
+    /// </summary>
+    private static void CancelPlanning(HTNComponent htn)
+    {
+        htn.PlanningToken?.Cancel();
+        htn.PlanningToken = null;
+        htn.PlanningJob = null;
     }
 
     private void WakeAll()
