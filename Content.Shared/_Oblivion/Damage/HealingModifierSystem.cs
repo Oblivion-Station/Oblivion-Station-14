@@ -4,6 +4,7 @@
 using Content.Shared.Body;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._Oblivion.Damage;
@@ -40,6 +41,14 @@ public sealed partial class HealingModifierSystem : EntitySystem
         if (ReferenceEquals(scaled, args.Damage))
             return;
 
+        // Com modificador 0 a cura pode zerar tudo; o ChangeDamage sairia antes do
+        // DamageDealtEvent e o flag ficaria ligado. Sem nada a aplicar, cancela.
+        if (IsAllZero(scaled))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         args.Damage = scaled;
         if (_bodyQuery.HasComp(ent))
         {
@@ -62,10 +71,59 @@ public sealed partial class HealingModifierSystem : EntitySystem
         if (comp.Modifier == 1f)
             return;
 
-        if (comp.Routing && comp.RoutingTick == _timing.CurTick)
+        if (comp.BodyHealDepth > 0 || comp.Routing && comp.RoutingTick == _timing.CurTick)
             return;
 
         args.Damage = Apply(args.Damage, comp.Modifier);
+    }
+
+    /// <summary>
+    /// Chamado pelo HealEvenly/HealDistributed de um corpo antes de repartir a cura entre as
+    /// partes. Reduz a quantia pedida, para que cada parte limite a cura ao próprio dano
+    /// depois da redução e não antes (senão a última fração nunca sai). Devolve true se
+    /// começou um escopo, que deve ser fechado com <see cref="EndBodyHeal"/>.
+    /// </summary>
+    public bool BeginBodyHeal(EntityUid body, ref FixedPoint2 amount)
+    {
+        if (!_query.TryComp(body, out var comp) || comp.Modifier == 1f)
+            return false;
+
+        amount = Scale(amount, comp.Modifier);
+        comp.BodyHealDepth++;
+        return true;
+    }
+
+    public void EndBodyHeal(EntityUid body)
+    {
+        if (_query.TryComp(body, out var comp) && comp.BodyHealDepth > 0)
+            comp.BodyHealDepth--;
+    }
+
+    /// <summary>
+    /// Multiplica uma cura (valor negativo). Com modificador positivo a cura nunca vira
+    /// zero: 0,01 vezes 0,5 arredondaria para nada e o resto de dano não sairia nunca.
+    /// </summary>
+    public static FixedPoint2 Scale(FixedPoint2 value, float modifier)
+    {
+        if (value >= FixedPoint2.Zero)
+            return value;
+
+        var result = value * modifier;
+        if (modifier > 0f && result == FixedPoint2.Zero)
+            return -FixedPoint2.Epsilon;
+
+        return result;
+    }
+
+    private static bool IsAllZero(DamageSpecifier damage)
+    {
+        foreach (var value in damage.DamageDict.Values)
+        {
+            if (value != FixedPoint2.Zero)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -91,7 +149,7 @@ public sealed partial class HealingModifierSystem : EntitySystem
         result.CopyMetadata(damage);
         foreach (var (type, value) in damage.DamageDict)
         {
-            result.DamageDict[type] = value < 0 ? value * modifier : value;
+            result.DamageDict[type] = Scale(value, modifier);
         }
 
         return result;

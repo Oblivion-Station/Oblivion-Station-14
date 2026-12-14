@@ -194,6 +194,45 @@ public sealed class IntrinsicModifiersTest : GameTest
         });
     }
 
+    /// <summary>
+    /// HealEvenly limita a cura ao dano de cada parte. A redução tem que vir antes desse
+    /// limite: 4 de dano e um pedido de 10 viram 5, que cura tudo. Reduzir depois deixaria
+    /// 2, depois 1, e um resto que nunca sai.
+    /// </summary>
+    [Test]
+    public async Task CuraReduzidaNaoDeixaResto()
+    {
+        var mapa = await Pair.CreateTestMap();
+        EntityUid teste = default;
+        var damageable = Server.System<DamageableSystem>();
+
+        await Server.WaitPost(() =>
+        {
+            teste = Server.EntMan.SpawnAtPosition("MobHuman", mapa.GridCoords);
+            Server.EntMan.AddComponent<HealingModifierComponent>(teste).Modifier = 0.5f;
+            damageable.ChangeDamage(teste, Dano(4), targetPart: TargetBodyPart.Chest, canMiss: false);
+        });
+
+        await Server.WaitPost(() => damageable.HealEvenly(teste, FixedPoint2.New(-10)));
+
+        await Server.WaitAssertion(() =>
+        {
+            var blunt = damageable.GetAllDamage(teste).DamageDict.GetValueOrDefault(Blunt);
+            Assert.That(blunt, Is.EqualTo(FixedPoint2.Zero), $"sobrou {blunt} de Blunt");
+            Assert.That(Server.EntMan.GetComponent<HealingModifierComponent>(teste).BodyHealDepth, Is.Zero,
+                "o escopo da cura no corpo tem que fechar");
+        });
+    }
+
+    [Test]
+    public void EscalaNuncaZeraCura()
+    {
+        Assert.That(HealingModifierSystem.Scale(-FixedPoint2.Epsilon, 0.5f), Is.EqualTo(-FixedPoint2.Epsilon));
+        Assert.That(HealingModifierSystem.Scale(FixedPoint2.New(-10), 0.5f), Is.EqualTo(FixedPoint2.New(-5)));
+        Assert.That(HealingModifierSystem.Scale(FixedPoint2.New(10), 0.5f), Is.EqualTo(FixedPoint2.New(10)));
+        Assert.That(HealingModifierSystem.Scale(FixedPoint2.New(-10), 0f), Is.EqualTo(FixedPoint2.Zero));
+    }
+
     [Test]
     public async Task VelocidadeEntraESai()
     {
