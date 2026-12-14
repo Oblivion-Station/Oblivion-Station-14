@@ -4,6 +4,7 @@ using Content.Lavaland.Shared.CCVar;
 using Content.Trauma.Common.CCVar;
 // </Trauma>
 using Content.Shared.CCVar;
+using Content.Shared._Oblivion.CCVar; // Oblivion
 
 namespace Content.IntegrationTests;
 
@@ -22,6 +23,7 @@ public static partial class PoolManager
         (TraumaCVars.StationTraitsEnabled.Name, "false"), // spawns game rules and tests dont like it
         (TraumaCVars.AutomaticMapVote.Name, "false"), // apparently dummy sessions really don't like to vote?
         // </Trauma>
+        (OblivionNpcCVars.ProximitySleepEnabled.Name, "false"), // Oblivion - testes não têm jogador perto dos NPCs
         (CCVars.DatabaseSynchronous.Name,     "true"),
         (CCVars.DatabaseSnapshot.Name,        "true"),
         (CCVars.DatabaseSqliteDelay.Name,     "0"),
