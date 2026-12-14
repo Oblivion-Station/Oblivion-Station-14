@@ -14,7 +14,9 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
+using Content.Server.Gravity;
 using Content.Shared.FixedPoint;
+using Content.Shared.Gravity;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Stunnable;
@@ -46,6 +48,10 @@ public sealed class ProtogenTest : GameTest
 
         await Server.WaitPost(() =>
         {
+            // Sem gravidade ninguém cai: o KnockDownAttemptEvent é cancelado para quem flutua.
+            var gravidade = Server.EntMan.EnsureComponent<GravityComponent>(mapa.Grid);
+            Server.System<GravitySystem>().EnableGravity(mapa.Grid, gravidade);
+
             protogen = Server.EntMan.SpawnAtPosition(Mob, mapa.GridCoords);
             humano = Server.EntMan.SpawnAtPosition("MobHuman", mapa.GridCoords);
             Server.System<MovementSpeedModifierSystem>().RefreshMovementSpeedModifiers(protogen);
