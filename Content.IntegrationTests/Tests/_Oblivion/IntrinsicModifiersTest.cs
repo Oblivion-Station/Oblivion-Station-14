@@ -32,6 +32,8 @@ public sealed class IntrinsicModifiersTest : GameTest
   id: OblivionTestHealHalf
   components:
   - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
   - type: HealingModifier
     modifier: 0.5
 
@@ -39,6 +41,8 @@ public sealed class IntrinsicModifiersTest : GameTest
   id: OblivionTestBluntHalf
   components:
   - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
   - type: IntrinsicModifiers
     damage:
       coefficients:
