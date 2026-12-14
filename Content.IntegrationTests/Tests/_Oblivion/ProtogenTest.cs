@@ -75,7 +75,8 @@ public sealed class ProtogenTest : GameTest
 
             // O humano do lado não sente nada: a fraqueza é da espécie.
             Assert.That(Server.EntMan.HasComponent<KnockedDownComponent>(humano), Is.False);
-            Assert.That(dano.GetTotalDamage(humano), Is.EqualTo(FixedPoint2.Zero));
+            // Só o choque: o mapa de teste é vácuo e o humano sufoca um pouco nesses ticks.
+            Assert.That(dano.GetAllDamage(humano).DamageDict.GetValueOrDefault(Shock), Is.EqualTo(FixedPoint2.Zero));
         });
     }
 
