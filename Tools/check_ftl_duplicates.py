@@ -14,8 +14,9 @@ Este script falha em tres casos:
 1. Duplicatas: a mesma chave definida mais de uma vez no mesmo idioma.
 2. Referencia orfa: uma chave em disputa (namespace "wd-*" ou as 15 chaves
    renomeadas da PR #19) e usada no codigo/prototipos mas nao existe em
-   en-US ou pt-BR. Foi exatamente o que aconteceu quando o rename tirou do
-   pt-BR as chaves sem prefixo que o Blood Cult do Trauma ainda usa.
+   en-US ou pt-BR. Inclui referencias YAML sem aspas e prefixos dinamicos
+   dos dois lados (ex.: "wd-blood-cult-condition-{...}" e
+   "blood-cult-condition-{...}").
 3. Assimetria "wd-*": a chave existe em um idioma mas nao no outro.
 
 Nao checamos TODA chave usada em Loc.GetString: ~83 referencias literais
@@ -34,10 +35,17 @@ PROTO_ROOT = Path("Resources/Prototypes")
 # Mensagens (chave) e termos (-chave) de nivel superior. Atributos e
 # continuacoes comecam com espaco e nao entram.
 DEFINITION = re.compile(r"^\ufeff?(-?[A-Za-z][A-Za-z0-9_-]*)[ \t]*=")
-# Strings literais em .cs/.yml e o prefixo literal de interpolacoes
+# Strings literais em .cs e o prefixo literal de interpolacoes
 # (ex.: $"wd-blood-cult-condition-{...}").
 LITERAL = re.compile(r'"([A-Za-z][A-Za-z0-9_-]*)"')
 INTERPOLATED = re.compile(r'\$"([A-Za-z][A-Za-z0-9_-]*)\{')
+# Escalar YAML: name: chave, description: 'chave', - name: "chave", etc.
+# Sem isto, referencias sem aspas como "name: wd-objective-issuer-blood-cult"
+# passam despercebidas e o check de orfas nao ve a chave.
+YAML_SCALAR = re.compile(
+    r"^\s*(?:-\s*)?[A-Za-z_][\w.-]*:\s*(['\"]?)([A-Za-z][A-Za-z0-9_-]*)\1"
+    r"\s*(?:#.*)?$"
+)
 
 # As 15 chaves divergentes renomeadas na PR #19. O lado WhiteDream passou a
 # usar "wd-<chave>"; o lado Trauma ficou com a chave sem prefixo. As duas
@@ -84,6 +92,34 @@ def source_files() -> list[Path]:
     return sorted(files)
 
 
+def in_scope(key: str) -> bool:
+    return key.startswith(WD_PREFIX) or key in DISPUTED_KEYS
+
+
+def dynamic_prefix(prefix: str) -> bool:
+    # Prefixos "wd-*" sempre; prefixos sem prefixo apenas quando as chaves
+    # concretas pertencem ao conjunto em disputa (ex.: blood-cult-condition-).
+    return prefix.startswith(WD_PREFIX) or any(
+        key.startswith(prefix) for key in DISPUTED_KEYS
+    )
+
+
+def expected_dynamic_keys(prefix: str) -> list[str]:
+    """Sufixos conhecidos, derivados das 15 chaves em disputa.
+
+    Exige cada condicao individualmente: aceitar "qualquer chave com o
+    prefixo" deixaria passar a remocao de apenas "-win" de ambos os idiomas.
+    """
+    if prefix.startswith(WD_PREFIX):
+        base = prefix[len(WD_PREFIX):]
+        return [
+            prefix + key[len(base):]
+            for key in sorted(DISPUTED_KEYS)
+            if key.startswith(base)
+        ]
+    return [key for key in sorted(DISPUTED_KEYS) if key.startswith(prefix)]
+
+
 def references() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """Separa referencias literais de prefixos dinamicos, com localizacao."""
     literals: dict[str, list[str]] = defaultdict(list)
@@ -93,13 +129,15 @@ def references() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
             path.read_text(encoding="utf-8", errors="replace").split("\n"), 1
         ):
             where = f"{path}:{number}"
-            for match in LITERAL.finditer(line):
-                key = match.group(1)
-                if key.startswith(WD_PREFIX) or key in DISPUTED_KEYS:
-                    literals[key].append(where)
+            patterns = [LITERAL] if path.suffix == ".cs" else [YAML_SCALAR]
+            for pattern in patterns:
+                for match in pattern.finditer(line):
+                    key = match.group(2) if pattern is YAML_SCALAR else match.group(1)
+                    if in_scope(key):
+                        literals[key].append(where)
             for match in INTERPOLATED.finditer(line):
                 prefix = match.group(1)
-                if prefix.startswith(WD_PREFIX):
+                if dynamic_prefix(prefix):
                     dynamic[prefix].append(where)
     return literals, dynamic
 
@@ -164,18 +202,34 @@ def main() -> int:
                     )
 
     for prefix, places in sorted(dynamic.items()):
-        for language, found in (("en-US", en), ("pt-BR", pt)):
-            if not any(key.startswith(prefix) for key in found):
-                failed = True
-                for place in places:
-                    file, line = split_place(place)
-                    error(
-                        file,
-                        line,
-                        f"Prefixo Fluent ausente em {language}",
-                        f"nenhuma chave comecando com '{prefix}' existe em "
-                        f"{language}",
-                    )
+        expected = expected_dynamic_keys(prefix)
+        if expected:
+            for key in expected:
+                for language, found in (("en-US", en), ("pt-BR", pt)):
+                    if key not in found:
+                        failed = True
+                        for place in places:
+                            file, line = split_place(place)
+                            error(
+                                file,
+                                line,
+                                f"Chave dinamica ausente em {language}",
+                                f"'{key}' (construida por '{prefix}{{...}}') "
+                                f"nao esta definida em {language}",
+                            )
+        else:
+            for language, found in (("en-US", en), ("pt-BR", pt)):
+                if not any(key.startswith(prefix) for key in found):
+                    failed = True
+                    for place in places:
+                        file, line = split_place(place)
+                        error(
+                            file,
+                            line,
+                            f"Prefixo Fluent ausente em {language}",
+                            f"nenhuma chave comecando com '{prefix}' existe "
+                            f"em {language}",
+                        )
 
     # 3. Simetria do namespace criado pela PR #19.
     for key in sorted(set(en) | set(pt)):
