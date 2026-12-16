@@ -261,6 +261,9 @@
   loadouts:
   - GreyJumpsuit
   - GreyJumpskirt
+  - OblivionCharcoalJumpsuit # Oblivion
+  - OblivionMistJumpsuit # Oblivion
+  - OblivionSandJumpsuit # Oblivion
  # <Trauma> Made useless by now being a learner role
  # - AncientJumpsuit
  # - RainbowJumpsuit
