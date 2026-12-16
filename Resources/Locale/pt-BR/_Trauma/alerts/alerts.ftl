@@ -6,3 +6,5 @@ alerts-morph-biomass-desc = A coleta de carne e gordura retirada do consumo de s
 
 alerts-fultoned-name = [color=yellow]Preso ao Fulton[/color]
 alerts-fultoned-desc = Você está sendo [color=yellow]transportado por um Fulton[/color] para um local remoto! Clique para removê-lo rapidamente.
+
+alerts-blood-cult-empowered-desc = Magia de sangue leva muito menos tempo para conjurar e custa menos sangue.

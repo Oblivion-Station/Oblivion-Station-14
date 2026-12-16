@@ -1,18 +1,18 @@
 
 
 
-blood-cult-role-briefing-short = Use the Commune action to reach your brethren anywhere on the station.
+wd-blood-cult-role-briefing-short = Use the Commune action to reach your brethren anywhere on the station.
     Study the veil to see the cult's standing, your objectives and where the veil runs thin.
 blood-cult-role-briefing-rending-locations = The veil can be torn {$location}, {$coordinates}
 blood-cult-role-briefing-rending-site = The veil is thin { $location }.
 blood-cult-role-briefing-emergency-rending = We can draw {$amount} more rending or apocalypse runes!
 
-objective-issuer-blood-cult = [color=red]The Geometer of Blood[/color]
-blood-cult-condition-win = The Blood Cult has successfully summoned their Eldritch Goddess!
-blood-cult-condition-draw = Both parties were destroyed.
-blood-cult-condition-failure = The crew have managed to stop the rending of reality!
+wd-objective-issuer-blood-cult = [color=red]The Geometer of Blood[/color]
+wd-blood-cult-condition-win = The Blood Cult has successfully summoned their Eldritch Goddess!
+wd-blood-cult-condition-draw = Both parties were destroyed.
+wd-blood-cult-condition-failure = The crew have managed to stop the rending of reality!
 
-blood-cultists-list-start = Members of the Blood Cult were:
+wd-blood-cultists-list-start = Members of the Blood Cult were:
 
 blood-cult-ui-roundstart-title = Nar'Si Blood Cult
 blood-cult-ui-roundstart-text-1 = You are a cultist of the Geometer of Blood!

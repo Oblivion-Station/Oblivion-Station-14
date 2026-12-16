@@ -63,7 +63,7 @@ public sealed partial class CultRuneRendingSystem : EntitySystem
     {
         var position = _transform.GetMapCoordinates(rune);
         var message = Loc.GetString(
-            "cult-rending-drawing-finished",
+            "wd-cult-rending-drawing-finished",
             ("location", FormattedMessage.RemoveMarkupPermissive(_navMap.GetNearestBeaconString(position))));
 
         _chat.DispatchGlobalAnnouncement(
@@ -146,7 +146,7 @@ public sealed partial class CultRuneRendingSystem : EntitySystem
         rune.Comp.TimeUntilNextChant = rune.Comp.ChantInterval;
 
         _chat.DispatchGlobalAnnouncement(
-            Loc.GetString("cult-rending-started",
+            Loc.GetString("wd-cult-rending-started",
                 ("location",
                     FormattedMessage.RemoveMarkupPermissive(_navMap.GetNearestBeaconString(rune.Owner)))),
             Loc.GetString("blood-cult-title"),
