@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Content.Shared._Oblivion.CCVar;
 using Robust.Shared.Configuration;
+using Robust.Shared.Network; // Oblivion
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Localizations
@@ -15,6 +16,7 @@ namespace Content.Shared.Localizations
         [Dependency] private ILocalizationManager _loc = default!;
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private ILogManager _logManager = default!;
+        [Dependency] private INetManager _net = default!; // Oblivion
 
         // Oblivion: o idioma vem da cvar oblivion.culture (padrão pt-BR), lida em cada
         // lado: no cliente é o idioma do jogador. O inglês continua carregado como
@@ -31,6 +33,11 @@ namespace Content.Shared.Localizations
         /// Idioma em uso, definido em <see cref="Initialize"/>; usado na formatação de números.
         /// </summary>
         private string _activeCulture = DefaultCulture;
+
+        /// <summary>
+        /// Oblivion - idioma em uso neste lado (no cliente, o idioma do jogador).
+        /// </summary>
+        public string ActiveCulture => _activeCulture;
 
         /// <summary>
         /// Custom format strings used for parsing and displaying minutes:seconds timespans.
@@ -54,6 +61,9 @@ namespace Content.Shared.Localizations
             }
 
             _activeCulture = cultureName;
+            // Oblivion - avisa aos clientes em que idioma o servidor monta os textos
+            if (_net.IsServer)
+                _cfg.SetCVar(OblivionCCVars.ServerCulture, cultureName);
             var culture = new CultureInfo(cultureName);
             var fallbackCulture = new CultureInfo(FallbackCulture);
 

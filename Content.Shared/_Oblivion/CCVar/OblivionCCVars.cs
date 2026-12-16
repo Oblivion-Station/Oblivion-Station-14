@@ -19,4 +19,13 @@ public sealed class OblivionCCVars
     /// </summary>
     public static readonly CVarDef<string> Culture =
         CVarDef.Create("oblivion.culture", "pt-BR", CVar.ARCHIVE);
+
+    /// <summary>
+    /// Idioma em que o servidor monta os textos. O servidor preenche na
+    /// inicialização a partir de <see cref="Culture"/> e replica para os clientes,
+    /// que comparam com o próprio idioma (ex.: deduplicar popups previstos).
+    /// Não é para configurar à mão.
+    /// </summary>
+    public static readonly CVarDef<string> ServerCulture =
+        CVarDef.Create("oblivion.server_culture", "pt-BR", CVar.REPLICATED | CVar.SERVER);
 }
