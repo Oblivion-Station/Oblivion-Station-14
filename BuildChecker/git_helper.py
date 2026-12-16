@@ -38,26 +38,17 @@ def run_command(command: List[str], capture: bool = False) -> subprocess.Complet
     return completed
 
 
-def update_submodules():
+def update_submodules() -> int:
     """
-    Updates all submodules.
+    Updates all submodules and returns the Git exit code.
     """
-
     if 'GITHUB_ACTIONS' in os.environ:
-        return
+        return 0
 
     if os.path.isfile("DISABLE_SUBMODULE_AUTOUPDATE"):
-        return
+        return 0
 
-    # If the status doesn't match, force VS to reload the solution.
-    # status = run_command(["git", "submodule", "status"], capture=True)
-    run_command(["git", "submodule", "update", "--init", "--recursive"])
-    # status2 = run_command(["git", "submodule", "status"], capture=True)
-
-    # Something changed.
-    # if status.stdout != status2.stdout:
-    #     print("Git submodules changed. Reloading solution.")
-    #     reset_solution()
+    return run_command(["git", "submodule", "update", "--init", "--recursive"]).returncode
 
 
 def install_hooks():
@@ -139,4 +130,4 @@ if __name__ == '__main__':
     check_path_for_git()
     check_for_zip_download()
     install_hooks()
-    update_submodules()
+    sys.exit(update_submodules())
