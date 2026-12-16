@@ -8,3 +8,10 @@ Entries:
   id: 1000000
   time: '2026-12-10T17:53:01.0000000+00:00'
   url: https://github.com/Oblivion-Station/Oblivion-Station-14/pull/10
+- author: Felipealmeidaz
+  changes:
+  - type: Add
+    message: Adicionados três macacões civis como opções de vestuário para passageiros.
+  id: 1000001
+  time: '2026-12-16T23:32:00+00:00'
+  url: https://github.com/Oblivion-Station/Oblivion-Station-14/pull/33

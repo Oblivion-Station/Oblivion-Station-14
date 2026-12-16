@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: loadout
+  id: OblivionCharcoalJumpsuit
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOblivionCharcoal
+
+- type: loadout
+  id: OblivionMistJumpsuit
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOblivionMist
+
+- type: loadout
+  id: OblivionSandJumpsuit
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOblivionSand
