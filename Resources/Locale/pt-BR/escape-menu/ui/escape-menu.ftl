@@ -10,5 +10,7 @@ ui-escape-wiki = Wiki
 ui-escape-disconnect = Desconectar
 ui-escape-quit = Sair
 ui-escape-feedback = Comentários
+# Oblivion
+ui-escape-bug-report = Reportar bugs
 ui-escape-remarks = Observações administrativas
 ui-escape-remarks-button-disabled = Esta funcionalidade foi desativada pelo servidor.

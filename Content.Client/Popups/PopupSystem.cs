@@ -277,7 +277,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     private void OnPopupCursorEvent(PopupCursorEvent ev)
     {
         var instance = new PopupCursorEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick);
-        if (_predictionInstances.Remove(instance))
+        if (RemovePrediction(instance, p => p.Type == ev.Type && p.Tick == ev.Tick)) // Oblivion
             return;
 
         PopupCursorInternal(ev.Message, ev.Type, false);
@@ -287,7 +287,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     private void OnPopupCoordinatesEvent(PopupCoordinatesEvent ev)
     {
         var instance = new PopupCoordinatesEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.PredictionKey);
-        if (_predictionInstances.Remove(instance))
+        if (RemovePrediction(instance, p => p.Type == ev.Type && p.Tick == ev.Tick && p.PredictionKey == ev.PredictionKey)) // Oblivion
             return;
 
         PopupInternal(ev.Message, ev.Type, GetCoordinates(ev.Coordinates), null, false);
@@ -297,13 +297,35 @@ public sealed partial class PopupSystem : SharedPopupSystem
     private void OnPopupEntityEvent(PopupEntityEvent ev)
     {
         var instance = new PopupEntityEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.Uid);
-        if (_predictionInstances.Remove(instance))
+        if (RemovePrediction(instance, p => p.Type == ev.Type && p.Tick == ev.Tick && p.Uid == ev.Uid)) // Oblivion
             return;
 
         var entity = GetEntity(ev.Uid);
 
         if (TryComp(entity, out TransformComponent? transform))
             PopupInternal(ev.Message, ev.Type, transform.Coordinates, entity, false);
+    }
+
+    /// <summary>
+    /// Oblivion - acha o popup que o cliente já mostrou por predição. Primeiro pelo texto exato; se não achar, pelo
+    /// mesmo tipo, tick e alvo ignorando o texto, porque com idiomas diferentes no cliente e no servidor o mesmo
+    /// popup chega com outro texto e apareceria duas vezes. Fica a linha que o cliente já mostrou, no idioma dele.
+    /// </summary>
+    private bool RemovePrediction<T>(T instance, Func<T, bool> sameExceptMessage) where T : IPopupPredictionInstance
+    {
+        if (_predictionInstances.Remove(instance))
+            return true;
+
+        for (var i = 0; i < _predictionInstances.Count; i++)
+        {
+            if (_predictionInstances[i] is not T other || !sameExceptMessage(other))
+                continue;
+
+            _predictionInstances.RemoveAt(i);
+            return true;
+        }
+
+        return false;
     }
 
     [SubscribeNetworkEvent]

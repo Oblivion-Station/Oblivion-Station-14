@@ -11,6 +11,14 @@ namespace Content.Shared.Verbs
     {
         public readonly string Text;
 
+        // Oblivion - chave de tradução: identifica a categoria igual nos dois lados, mesmo com idiomas diferentes
+        public readonly string LocId;
+
+        /// <summary>
+        ///     Identidade estável da categoria, independente do idioma de quem montou o texto.
+        /// </summary>
+        public string Key => LocId; // Oblivion
+
         public readonly SpriteSpecifier? Icon;
 
         /// <summary>
@@ -30,6 +38,7 @@ namespace Content.Shared.Verbs
 
         public VerbCategory(string text, string? icon, bool iconsOnly = false)
         {
+            LocId = text; // Oblivion
             Text = Loc.GetString(text);
             Icon = icon == null ? null : new SpriteSpecifier.Texture(new(icon));
             IconsOnly = iconsOnly;
@@ -38,6 +47,7 @@ namespace Content.Shared.Verbs
         // WhiteDream - Blood Cult
         public VerbCategory(string text, SpriteSpecifier? sprite, bool iconsOnly = false)
         {
+            LocId = text; // Oblivion
             Text = Loc.GetString(text);
             Icon = sprite;
             IconsOnly = iconsOnly;
