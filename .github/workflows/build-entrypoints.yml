@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Oblivion: compila só os projetos de entrada (Content.Trauma.Server e
+# Content.Trauma.Client), como fazem o `dotnet run --project` e as IDEs, e
+# confere que todos os módulos foram junto. O build da solution inteira
+# esconde referências faltando, porque compila todos os projetos de qualquer jeito.
+name: Build dos projetos de entrada
+
+on:
+  pull_request:
+    types: [ opened, reopened, synchronize, ready_for_review ]
+    branches: [ master, staging, stable ]
+    paths:
+      - '**/*.csproj'
+      - '**/*.props'
+      - '**/*.targets'
+      - 'SpaceStation14.slnx'
+      - 'RobustToolbox'
+      - '.github/workflows/build-entrypoints.yml'
+  push:
+    branches: [ master ]
+    paths:
+      - '**/*.csproj'
+      - '**/*.props'
+      - '**/*.targets'
+      - 'SpaceStation14.slnx'
+      - 'RobustToolbox'
+      - '.github/workflows/build-entrypoints.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  entrypoint:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [ Server, Client ]
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Setup Submodule
+      run: git submodule update --init --recursive
+
+    - name: Pull engine updates
+      uses: Trauma-Station/submodule-dependency@v0.2.2
+      with:
+        map: |
+          {
+            "QuietToolbox": "RobustToolbox"
+          }
+
+    - name: Update Engine Submodules
+      run: |
+        cd RobustToolbox/
+        git submodule update --init --recursive
+
+    - name: Install native build dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y nasm
+
+    - name: Build Content.Trauma.${{ matrix.side }} sozinho
+      run: dotnet build Content.Trauma.${{ matrix.side }}/Content.Trauma.${{ matrix.side }}.csproj --configuration DebugOpt /m
+
+    - name: Conferir os módulos na saída
+      env:
+        SIDE: ${{ matrix.side }}
+      run: |
+        missing=0
+        for module in Goobstation Factory Lavaland Medical Trauma; do
+          dll="bin/Content.$SIDE/Content.$module.$SIDE.dll"
+          if [ -f "$dll" ]; then
+            echo "ok: $dll"
+          else
+            echo "::error::Faltando $dll: Content.Trauma.$SIDE não referencia Content.$module.$SIDE"
+            missing=1
+          fi
+        done
+        exit $missing
