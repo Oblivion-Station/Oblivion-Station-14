@@ -1,3 +1,5 @@
+using Content.Shared._Oblivion.CCVar; // Oblivion
+using Content.Shared.Localizations; // Oblivion
 // <Trauma>
 using Content.Trauma.Common.CollectiveMind;
 using Content.Trauma.Common.Input;
@@ -63,6 +65,7 @@ public sealed partial class ChatUIController : UIController
     [Dependency] private IStateManager _state = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IReplayRecordingManager _replayRecording = default!;
+    [Dependency] private ContentLocalizationManager _contentLoc = default!; // Oblivion
 
     [UISystemDependency] private readonly ExamineSystem? _examine = default;
     [UISystemDependency] private readonly GhostSystem? _ghost = default;
@@ -894,12 +897,52 @@ public sealed partial class ChatUIController : UIController
     private void OnChatMessage(MsgChatMessage message)
     {
         var msg = message.Message;
+        LocalizeEmote(msg); // Oblivion
         ProcessChatMessage(msg, !msg.HidePopup); // Trauma - added msg.HidePopup
 
         if ((msg.Channel & ChatChannel.AdminRelated) == 0 ||
             _config.GetCVar(CCVars.ReplayRecordAdminChat))
         {
             _replayRecording.RecordClientMessage(msg);
+        }
+    }
+
+    /// <summary>
+    /// Oblivion - emote de protótipo chega montado no idioma do servidor. Se o jogador usa outro idioma, troca a
+    /// ação (e o texto do balão) pela tradução local da mesma chave. O resto da mensagem pronta fica como veio
+    /// (nome, formatação, botão de seguir). Sem a entidade no cliente ou sem a chave, fica o texto do servidor.
+    /// </summary>
+    private void LocalizeEmote(ChatMessage msg)
+    {
+        if (msg.LocalizedEmote is not { } emote)
+            return;
+
+        if (_config.GetCVar(OblivionCCVars.ServerCulture) == _contentLoc.ActiveCulture)
+            return;
+
+        if (!_ent.TryGetEntity(msg.SenderEntity, out var source)
+            || !Loc.TryGetString(emote.ActionLocId, out var action, ("entity", source.Value)))
+            return;
+
+        var serverAction = FormattedMessage.RemoveMarkupOrThrow(emote.ServerAction);
+        var localAction = FormattedMessage.RemoveMarkupOrThrow(action);
+        var index = msg.WrappedMessage.LastIndexOf(serverAction, StringComparison.Ordinal);
+        if (index >= 0)
+        {
+            msg.WrappedMessage = string.Concat(
+                msg.WrappedMessage.AsSpan(0, index),
+                localAction,
+                msg.WrappedMessage.AsSpan(index + serverAction.Length));
+        }
+
+        if (emote.BubbleLocId != null)
+        {
+            if (Loc.TryGetString(emote.BubbleLocId, out var bubble))
+                msg.Message = bubble;
+        }
+        else if (msg.Message == emote.ServerAction)
+        {
+            msg.Message = action;
         }
     }
 

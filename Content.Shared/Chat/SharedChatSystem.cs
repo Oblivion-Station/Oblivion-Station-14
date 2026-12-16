@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 // <Trauma>
 using Content.Trauma.Common.Language;
 using Content.Trauma.Common.CollectiveMind;
@@ -360,7 +361,8 @@ public abstract partial class SharedChatSystem : EntitySystem
         bool ignoreActionBlocker = false,
         NetUserId? author = null,
         string? speechBubbleMessage = null, // Whiskey - CMSS runechat
-        string? speechStyleClass = null // Whiskey - CMSS runechat
+        string? speechStyleClass = null, // Whiskey - CMSS runechat
+        LocalizedEmote? localizedEmote = null // Oblivion
         )
     { }
 
