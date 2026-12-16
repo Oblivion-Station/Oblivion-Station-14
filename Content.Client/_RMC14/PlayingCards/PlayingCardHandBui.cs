@@ -71,7 +71,7 @@ public sealed partial class PlayingCardHandBui : BoundUserInterface
 
         // Another player flipped the hand face down: close instead of showing
         // faces, and never offer specific-card selection.
-        if (!hand.FaceUp)
+        if (!hand.FaceUp || !hand.Known)
         {
             Close();
             return;
