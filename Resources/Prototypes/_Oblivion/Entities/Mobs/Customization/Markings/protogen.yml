@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Oblivion: marcações do Protogen (sprites de Far Horizons/Starlight, CC-BY-SA; créditos nos meta.json).
+# Camadas escolhidas para os órgãos da Oblivion: visor em Snout e LED do rosto em SnoutCover (cabeça),
+# armadura e luzes em Overlay (tronco, por cima do macacão). LEDs e luzes brilham no escuro (unshaded).
+
+# Orelhas
+- type: marking
+  id: ProtogenEars
+  bodyPart: HeadTop
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: ears_protogen
+  - sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: ears_protogen_tips
+
+- type: marking
+  id: ProtogenEarsTwo
+  bodyPart: HeadTop
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: two_ears_protogen
+
+# Caudas
+- type: marking
+  id: ProtogenTail
+  bodyPart: Tail
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: tail_protogen
+
+- type: marking
+  id: ProtogenTailBushy
+  bodyPart: Tail
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: bushy_tail_protogen
+
+- type: marking
+  id: ProtogenTailShark
+  bodyPart: Tail
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: shark_tail_protogen
+
+# Visor
+- type: marking
+  id: ProtogenVisor
+  bodyPart: Snout
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/visor_shapes.rsi
+    state: visor
+
+- type: marking
+  id: ProtogenVisorRound
+  bodyPart: Snout
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/visor_shapes.rsi
+    state: rounded
+
+# LED do rosto
+- type: marking
+  id: ProtogenLEDFace
+  bodyPart: SnoutCover
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/led_shapes_face.rsi
+    state: face
+  shaders:
+    face: unshaded
+
+- type: marking
+  id: ProtogenLEDFaceNoseless
+  bodyPart: SnoutCover
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/led_shapes_face.rsi
+    state: noseless
+  shaders:
+    noseless: unshaded
+
+- type: marking
+  id: ProtogenLEDFaceRound
+  bodyPart: SnoutCover
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/led_shapes_face.rsi
+    state: rounded
+  shaders:
+    rounded: unshaded
+
+- type: marking
+  id: ProtogenLEDFaceBoxy
+  bodyPart: SnoutCover
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/led_shapes_face.rsi
+    state: boxy
+  shaders:
+    boxy: unshaded
+
+# Corpo
+- type: marking
+  id: ProtogenMediumArmor
+  bodyPart: Overlay
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/body_armor.rsi
+    state: medium
+
+- type: marking
+  id: ProtogenLights
+  bodyPart: Overlay
+  groupWhitelist: [ Protogen ]
+  sprites:
+  - sprite: _FarHorizons/Mobs/Customization/protogen/led_shapes_body.rsi
+    state: body
+  shaders:
+    body: unshaded
