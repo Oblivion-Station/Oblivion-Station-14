@@ -7,8 +7,6 @@ using System.Linq;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Popups;
-using Content.Shared._Oblivion.CCVar; // Oblivion
-using Content.Shared.Localizations; // Oblivion
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -19,14 +17,12 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Replays;
-using Robust.Shared.Timing; // Oblivion
 
 namespace Content.Client.Popups;
 
 public sealed partial class PopupSystem : SharedPopupSystem
 {
     [Dependency] private IConfigurationManager _configManager = default!;
-    [Dependency] private ContentLocalizationManager _contentLoc = default!; // Oblivion
     [Dependency] private IInputManager _inputManager = default!;
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
@@ -281,7 +277,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     private void OnPopupCursorEvent(PopupCursorEvent ev)
     {
         var instance = new PopupCursorEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick);
-        if (RemovePrediction(instance, ev.Tick, p => p.Type == ev.Type)) // Oblivion
+        if (_predictionInstances.Remove(instance))
             return;
 
         PopupCursorInternal(ev.Message, ev.Type, false);
@@ -291,7 +287,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     private void OnPopupCoordinatesEvent(PopupCoordinatesEvent ev)
     {
         var instance = new PopupCoordinatesEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.PredictionKey);
-        if (RemovePrediction(instance, ev.Tick, p => p.Type == ev.Type && p.PredictionKey == ev.PredictionKey)) // Oblivion
+        if (_predictionInstances.Remove(instance))
             return;
 
         PopupInternal(ev.Message, ev.Type, GetCoordinates(ev.Coordinates), null, false);
@@ -301,7 +297,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     private void OnPopupEntityEvent(PopupEntityEvent ev)
     {
         var instance = new PopupEntityEvent.PredictionInstance(ev.Message, ev.Type, ev.Tick, ev.Uid);
-        if (RemovePrediction(instance, ev.Tick, p => p.Type == ev.Type && p.Uid == ev.Uid)) // Oblivion
+        if (_predictionInstances.Remove(instance))
             return;
 
         var entity = GetEntity(ev.Uid);
@@ -309,50 +305,6 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (TryComp(entity, out TransformComponent? transform))
             PopupInternal(ev.Message, ev.Type, transform.Coordinates, entity, false);
     }
-
-    /// <summary>
-    /// Oblivion - acha o popup que o cliente já mostrou por predição. Primeiro pelo texto e tick exatos, como no
-    /// upstream. Se o cliente está em outro idioma que o servidor, o mesmo popup chega com outro texto (e o tick do
-    /// servidor nem sempre é o da predição); antes isso era juntado pelo texto igual, agora apareceria duas vezes.
-    /// Nesse caso casa pelo mesmo tipo e alvo, no tick mais próximo dentro de <see cref="CultureMatchWindowSeconds"/>.
-    /// Fica a linha que o cliente já mostrou, no idioma do jogador.
-    /// </summary>
-    private bool RemovePrediction<T>(T instance, GameTick tick, Func<T, bool> sameExceptMessageAndTick)
-        where T : IPopupPredictionInstance
-    {
-        if (_predictionInstances.Remove(instance))
-            return true;
-
-        if (_configManager.GetCVar(OblivionCCVars.ServerCulture) == _contentLoc.ActiveCulture)
-            return false;
-
-        var window = (long) (Timing.TickRate * CultureMatchWindowSeconds);
-        var best = -1;
-        var bestDiff = long.MaxValue;
-        for (var i = 0; i < _predictionInstances.Count; i++)
-        {
-            if (_predictionInstances[i] is not T other || !sameExceptMessageAndTick(other))
-                continue;
-
-            var diff = Math.Abs((long) other.Tick.Value - (long) tick.Value);
-            if (diff > window || diff >= bestDiff)
-                continue;
-
-            best = i;
-            bestDiff = diff;
-        }
-
-        if (best < 0)
-            return false;
-
-        _predictionInstances.RemoveAt(best);
-        return true;
-    }
-
-    /// <summary>
-    /// Oblivion - distância máxima, em segundos, entre o tick previsto e o do servidor para tratar como o mesmo popup.
-    /// </summary>
-    private const float CultureMatchWindowSeconds = 2f;
 
     [SubscribeNetworkEvent]
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
