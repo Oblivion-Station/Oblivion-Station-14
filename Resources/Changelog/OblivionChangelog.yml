@@ -8,3 +8,10 @@ Entries:
   id: 1000000
   time: '2026-12-10T17:53:01.0000000+00:00'
   url: https://github.com/Oblivion-Station/Oblivion-Station-14/pull/10
+- author: Felipealmeidaz
+  changes:
+  - type: Add
+    message: Adicionada a economia do Whiskey, com salários pagos pelos departamentos, carteira no crachá, loja no PDA e comissão de vendas da carga.
+  id: 1000002
+  time: '2026-12-17T22:38:53.944098+00:00'
+  url: https://github.com/Whiskey-Station/Whiskey-Station-14/pull/133
