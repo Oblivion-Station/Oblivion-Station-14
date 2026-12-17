@@ -13,7 +13,7 @@ namespace Content.Client._Oblivion.Fonts;
 /// sem a pilha de fallback da NotoFontFamilyStack. Sem isso o chinês (zh-CN) sai como quadradinhos
 /// no chat. Aqui cada fonte de tag vira uma StackedFont com a Noto Sans SC atrás da fonte original.
 /// </summary>
-public sealed class CjkFontFallbackSystem : EntitySystem
+public sealed partial class CjkFontFallbackSystem : EntitySystem
 {
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
