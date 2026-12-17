@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Zequinza <felipe828218@gmail.com>
+# SPDX-FileCopyrightText: 2026 Whiskey Station Contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+- type: entity
+  parent: BaseItem
+  id: LojaCartridge
+  name: cartucho da Loja Geral
+  description: Compra do PDA, e cobra do cartão que está dentro dele.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart-c
+  - type: Icon
+    sprite: Objects/Devices/cartridge.rsi
+    state: cart-c
+  - type: UIFragment
+    ui: !type:StoreCartridgeUi
+  - type: Cartridge
+    programName: store-cartridge-program-name
+    icon:
+      sprite: Objects/Economy/cash.rsi
+      state: cash
+  - type: StoreCartridge
+    pack: LojaGeralInventory
+
+# A encomenda da loja. Herda o pacote do correio, que já nasce embalado,
+# trancado e com leitor de digital, e zera a recompensa.
+#
+# A recompensa NÃO pode ficar: o correio paga 500 spesos à estação quando a
+# encomenda é aberta, porque é assim que carteiro dá lucro. Numa compra isso
+# seria impressora de dinheiro, comprar rosquinha de 20 e abrir a caixa para
+# a estação ganhar 500.
+- type: entity
+  parent: PackageDelivery
+  id: LojaPacote
+  name: encomenda da Loja Geral
+  description: Embalada e trancada. Só abre na digital de quem comprou.
+  components:
+  - type: Delivery
+    baseSpesoReward: 0
+    baseSpesoPenalty: 0
+  - type: DeliveryRandomMultiplier
+    maxMultiplierOffset: 0
+    minMultiplierOffset: 0
