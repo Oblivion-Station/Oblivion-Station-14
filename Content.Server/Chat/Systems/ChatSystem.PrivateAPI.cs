@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 // <Trauma>
 using Content.Goobstation.Common.Traits;
 using Content.Trauma.Common.Language;
@@ -246,7 +247,8 @@ public sealed partial class ChatSystem
         bool ignoreActionBlocker = false,
         NetUserId? author = null,
         string? speechBubbleMessage = null, // Whiskey - CMSS runechat
-        string? speechStyleClass = null // Whiskey - CMSS runechat
+        string? speechStyleClass = null, // Whiskey - CMSS runechat
+        LocalizedEmote? localizedEmote = null // Oblivion
         )
     {
         if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker)
@@ -278,7 +280,8 @@ public sealed partial class ChatSystem
             range,
             author,
             checkLOS: EmoteRespectsLOS,
-            speechStyleClass: speechStyleClass);
+            speechStyleClass: speechStyleClass,
+            localizedEmote: localizedEmote); // Oblivion
         if (!hideLog)
             if (name != Name(source))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {source} as {name}: {action}");

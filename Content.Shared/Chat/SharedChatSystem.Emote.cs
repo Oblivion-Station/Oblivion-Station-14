@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 // <Trauma>
 using Content.Goobstation.Common.Emoting;
 using Content.Trauma.Common.Language.Systems;
@@ -104,10 +105,11 @@ public abstract partial class SharedChatSystem
         if (didEmote && emote.ChatMessages.Count != 0)
         {
             // not all emotes are loc'd, but for the ones that are we pass in entity
-            var action = Loc.GetString(_random.Pick(emote.ChatMessages), ("entity", source));
+            var actionLocId = _random.Pick(emote.ChatMessages); // Oblivion - guarda a chave para o cliente traduzir
+            var action = Loc.GetString(actionLocId, ("entity", source));
             var language = _language.GetLanguage(source); // Einstein Engines - Language
             // <Whiskey> - CMSS runechat
-            var bubbleMessage = GetRunechatEmoteMessage(emote, out var speechStyleClass);
+            var bubbleMessage = GetRunechatEmoteMessage(emote, out var speechStyleClass, out var bubbleLocId); // Oblivion - bubbleLocId
             SendEntityEmote(
                 source,
                 action,
@@ -118,7 +120,8 @@ public abstract partial class SharedChatSystem
                 checkEmote: false,
                 ignoreActionBlocker: ignoreActionBlocker,
                 speechBubbleMessage: bubbleMessage,
-                speechStyleClass: speechStyleClass); // Einstein Engines - Language
+                speechStyleClass: speechStyleClass, // Einstein Engines - Language
+                localizedEmote: new LocalizedEmote(actionLocId, action, bubbleLocId)); // Oblivion
             // </Whiskey>
         }
 
@@ -126,12 +129,15 @@ public abstract partial class SharedChatSystem
     }
 
     // <Whiskey> - CMSS runechat
-    private string? GetRunechatEmoteMessage(EmotePrototype emote, out string? speechStyleClass)
+    private string? GetRunechatEmoteMessage(EmotePrototype emote, out string? speechStyleClass, out string? locId) // Oblivion - locId
     {
         speechStyleClass = emote.RunechatStyle;
-        return speechStyleClass == null || emote.RunechatMessages.Count == 0
-            ? null
-            : Loc.GetString(_random.Pick(emote.RunechatMessages));
+        locId = null; // Oblivion
+        if (speechStyleClass == null || emote.RunechatMessages.Count == 0)
+            return null;
+
+        locId = _random.Pick(emote.RunechatMessages); // Oblivion
+        return Loc.GetString(locId);
     }
     // </Whiskey>
 

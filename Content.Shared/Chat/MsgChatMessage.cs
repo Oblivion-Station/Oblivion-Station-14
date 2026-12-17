@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 using System.IO;
 using JetBrains.Annotations;
 using Lidgren.Network;
@@ -48,6 +49,11 @@ namespace Content.Shared.Chat
         public string? SpeechStyleClass;
         // </Whiskey>
 
+        /// <summary>
+        /// Oblivion - chaves do emote, para o cliente mostrar a ação no idioma do jogador.
+        /// </summary>
+        public LocalizedEmote? LocalizedEmote;
+
         [NonSerialized]
         public bool Read;
 
@@ -82,6 +88,7 @@ namespace Content.Shared.Chat
             CanCoalesce = copyFrom.CanCoalesce;
             HidePopup = copyFrom.HidePopup;
             SpeechStyleClass = copyFrom.SpeechStyleClass; // Whiskey - CMSS runechat
+            LocalizedEmote = copyFrom.LocalizedEmote; // Oblivion
             Read = copyFrom.Read;
         }
     }
