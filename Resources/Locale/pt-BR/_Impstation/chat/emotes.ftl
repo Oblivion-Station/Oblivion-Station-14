@@ -6,5 +6,6 @@ chat-emote-name-crack = Rachadura de Articulações
 # Message
 chat-emote-msg-bubble = bolhas.
 chat-emote-msg-pop = estala!
-chat-emote-msg-crack = estala {POSS-ADJ($entity)} articulações.
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+chat-emote-msg-crack = estala as articulações.
 

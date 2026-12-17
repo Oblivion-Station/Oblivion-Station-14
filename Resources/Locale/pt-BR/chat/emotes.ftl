@@ -52,14 +52,18 @@ chat-emote-msg-crying = chora.
 chat-emote-msg-squish = faz um som molhado.
 chat-emote-msg-chitter = chia.
 chat-emote-msg-squeak = guincha.
-chat-emote-msg-thump = bate a cauda de {POSS-ADJ($entity)}.
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+chat-emote-msg-thump = bate a cauda.
 chat-emote-msg-click = estala.
 chat-emote-msg-clap = aplaude!
-chat-emote-msg-snap = estala os dedos de {POSS-ADJ($entity)}.
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+chat-emote-msg-snap = estala os dedos.
 chat-emote-msg-salute = faz uma saudação.
 chat-emote-msg-gasp = arfa.
-chat-emote-msg-deathgasp = enrijece e cai inerte, com os olhos de {POSS-ADJ($entity)} mortos e sem vida...
-chat-emote-msg-deathgasp-monkey = solta um guincho fraco enquanto {SUBJECT($entity)} cai e para de se mover...
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+chat-emote-msg-deathgasp = enrijece e cai inerte, com os olhos mortos e sem vida...
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+chat-emote-msg-deathgasp-monkey = solta um guincho fraco enquanto cai e para de se mover...
 chat-emote-msg-deathgasp-scurret = solta um último “wa” e fica imóvel...
 chat-emote-msg-buzz = zumbe!
 chat-emote-msg-weh = faz weh!
@@ -81,4 +85,5 @@ chat-emote-msg-snarl = rosna.
 chat-emote-msg-whine = ganhe.
 chat-emote-msg-howl = uiva.
 chat-emote-msg-growl = rosna.
-chat-emote-msg-flap = bate as asas de {POSS-ADJ($entity)}.
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+chat-emote-msg-flap = bate as asas.
