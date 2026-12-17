@@ -24,13 +24,16 @@ public sealed partial class CjkFontFallbackSystem : EntitySystem
 
     private readonly Dictionary<(string, int), Font> _cache = new();
     private FontTagHijack? _previous;
+    private FontTagHijack? _hijack;
 
     public override void Initialize()
     {
         base.Initialize();
 
         _previous = _hijackHolder.Hijack;
-        _hijackHolder.Hijack = Resolve;
+        // O sandbox do cliente não permite == entre delegates; guarda a instância para comparar por referência.
+        _hijack = Resolve;
+        _hijackHolder.Hijack = _hijack;
         _prototypeManager.PrototypesReloaded += OnPrototypesReloaded;
         _hijackHolder.HijackUpdated();
     }
@@ -40,7 +43,7 @@ public sealed partial class CjkFontFallbackSystem : EntitySystem
         base.Shutdown();
 
         _prototypeManager.PrototypesReloaded -= OnPrototypesReloaded;
-        if (_hijackHolder.Hijack == Resolve)
+        if (ReferenceEquals(_hijackHolder.Hijack, _hijack))
             _hijackHolder.Hijack = _previous;
         _cache.Clear();
     }
