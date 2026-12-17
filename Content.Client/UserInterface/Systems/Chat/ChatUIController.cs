@@ -910,7 +910,9 @@ public sealed partial class ChatUIController : UIController
     /// <summary>
     /// Oblivion - emote de protótipo chega montado no idioma do servidor. Se o jogador usa outro idioma, troca a
     /// ação (e o texto do balão) pela tradução local da mesma chave. O resto da mensagem pronta fica como veio
-    /// (nome, formatação, botão de seguir). Sem a entidade no cliente ou sem a chave, fica o texto do servidor.
+    /// (nome, formatação, botão de seguir). Sem a entidade no cliente ou sem a chave, fica o texto do servidor:
+    /// várias chaves usam $entity (POSS-ADJ etc.) e sem ela a tradução sairia quebrada. Isso só acontece com
+    /// quem recebe o emote de longe, fora do PVS (ex.: ghost).
     /// </summary>
     private void LocalizeEmote(ChatMessage msg)
     {
@@ -924,8 +926,10 @@ public sealed partial class ChatUIController : UIController
             || !Loc.TryGetString(emote.ActionLocId, out var action, ("entity", source.Value)))
             return;
 
-        var serverAction = FormattedMessage.RemoveMarkupOrThrow(emote.ServerAction);
-        var localAction = FormattedMessage.RemoveMarkupOrThrow(action);
+        // O servidor insere a ação sem markup e sem escape; a tradução local entra escapada, para um "[" numa
+        // tradução não virar tag nem lançar exceção ao montar a mensagem.
+        var serverAction = FormattedMessage.RemoveMarkupPermissive(emote.ServerAction);
+        var localAction = FormattedMessage.EscapeText(FormattedMessage.RemoveMarkupPermissive(action));
         var index = msg.WrappedMessage.LastIndexOf(serverAction, StringComparison.Ordinal);
         if (index >= 0)
         {
