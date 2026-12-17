@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Content.Server.Cargo.Systems;
-using Content.Server.Station.Systems;
+using Content.Shared.Station.Systems;
 using Content.Shared._Whiskey.Economy;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
