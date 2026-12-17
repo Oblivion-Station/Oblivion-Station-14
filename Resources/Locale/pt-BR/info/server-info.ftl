@@ -9,10 +9,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 server-info-rules-button = Regras
-server-info-guidebook-button = Guia de regras
-server-info-discord-button= Discórdia
+server-info-guidebook-button = Guia
+server-info-discord-button = Discord
 server-info-website-button = Site
-server-info-wiki-button= Wikipédia
+server-info-wiki-button = Wiki
 server-info-forum-button = Fórum
 server-info-telegram-button= Telegrama
 server-info-report-button = Reportar bugs

@@ -4,6 +4,9 @@
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Content.Shared._Oblivion.CCVar;
+using Robust.Shared.Configuration;
+using Robust.Shared.Network; // Oblivion
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Localizations
@@ -11,11 +14,30 @@ namespace Content.Shared.Localizations
     public sealed partial class ContentLocalizationManager
     {
         [Dependency] private ILocalizationManager _loc = default!;
+        [Dependency] private IConfigurationManager _cfg = default!;
+        [Dependency] private ILogManager _logManager = default!;
+        [Dependency] private INetManager _net = default!; // Oblivion
 
-        // Whiskey is presented in Brazilian Portuguese. English remains loaded as a
-        // fallback while the translation is being completed and for upstream additions.
-        private const string Culture = "pt-BR";
+        // Oblivion: o idioma vem da cvar oblivion.culture (padrão pt-BR), lida em cada
+        // lado: no cliente é o idioma do jogador. O inglês continua carregado como
+        // fallback para o que ainda não foi traduzido e para o que chega do upstream.
+        private const string DefaultCulture = "pt-BR";
         private const string FallbackCulture = "en-US";
+
+        /// <summary>
+        /// Idiomas com pasta em Resources/Locale que podem ser escolhidos.
+        /// </summary>
+        public static readonly string[] SupportedCultures = ["pt-BR", "en-US", "zh-CN", "es-ES", "ru-RU"];
+
+        /// <summary>
+        /// Idioma em uso, definido em <see cref="Initialize"/>; usado na formatação de números.
+        /// </summary>
+        private string _activeCulture = DefaultCulture;
+
+        /// <summary>
+        /// Oblivion - idioma em uso neste lado (no cliente, o idioma do jogador).
+        /// </summary>
+        public string ActiveCulture => _activeCulture;
 
         /// <summary>
         /// Custom format strings used for parsing and displaying minutes:seconds timespans.
@@ -30,23 +52,40 @@ namespace Content.Shared.Localizations
 
         public void Initialize()
         {
-            var culture = new CultureInfo(Culture);
+            var cultureName = _cfg.GetCVar(OblivionCCVars.Culture);
+            if (!SupportedCultures.Contains(cultureName))
+            {
+                _logManager.GetSawmill("loc").Warning(
+                    $"oblivion.culture '{cultureName}' não é suportado ({string.Join(", ", SupportedCultures)}); usando {DefaultCulture}.");
+                cultureName = DefaultCulture;
+            }
+
+            _activeCulture = cultureName;
+            // Oblivion - avisa aos clientes em que idioma o servidor monta os textos
+            if (_net.IsServer)
+                _cfg.SetCVar(OblivionCCVars.ServerCulture, cultureName);
+            var culture = new CultureInfo(cultureName);
             var fallbackCulture = new CultureInfo(FallbackCulture);
 
             _loc.LoadCulture(fallbackCulture);
-            _loc.LoadCulture(culture);
+            if (cultureName != FallbackCulture)
+                _loc.LoadCulture(culture);
             _loc.SetFallbackCulture(fallbackCulture);
             _loc.DefaultCulture = culture;
-            RegisterGeneralFunctions(culture);
             RegisterGeneralFunctions(fallbackCulture);
+            if (cultureName != FallbackCulture)
+                RegisterGeneralFunctions(culture);
 
             /*
              * The following language functions are specific to the english localization. When working on your own
              * localization you should NOT modify these, instead add new functions specific to your language/culture.
              * This ensures the english translations continue to work as expected when fallbacks are needed.
              */
-            _loc.AddFunction(culture, "MAKEPLURAL", FormatMakePlural);
-            _loc.AddFunction(culture, "MANY", FormatMany);
+            if (cultureName != FallbackCulture)
+            {
+                _loc.AddFunction(culture, "MAKEPLURAL", FormatMakePlural);
+                _loc.AddFunction(culture, "MANY", FormatMany);
+            }
             _loc.AddFunction(fallbackCulture, "MAKEPLURAL", FormatMakePlural);
             _loc.AddFunction(fallbackCulture, "MANY", FormatMany);
 
@@ -89,7 +128,7 @@ namespace Content.Shared.Localizations
         {
             var number = ((LocValueNumber) args.Args[0]).Value * 100;
             var maxDecimals = (int)Math.Floor(((LocValueNumber) args.Args[1]).Value);
-            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(Culture)).Clone();
+            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(_activeCulture)).Clone();
             formatter.NumberDecimalDigits = maxDecimals;
             return new LocValueString(string.Format(formatter, "{0:N}", number).TrimEnd('0').TrimEnd(char.Parse(formatter.NumberDecimalSeparator)) + "%");
         }
@@ -98,7 +137,7 @@ namespace Content.Shared.Localizations
         {
             var number = ((LocValueNumber) args.Args[0]).Value;
             var maxDecimals = (int)Math.Floor(((LocValueNumber) args.Args[1]).Value);
-            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(Culture)).Clone();
+            var formatter = (NumberFormatInfo)NumberFormatInfo.GetInstance(CultureInfo.GetCultureInfo(_activeCulture)).Clone();
             formatter.NumberDecimalDigits = maxDecimals;
             return new LocValueString(string.Format(formatter, "{0:N}", number).TrimEnd('0').TrimEnd(char.Parse(formatter.NumberDecimalSeparator)));
         }

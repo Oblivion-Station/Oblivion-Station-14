@@ -36,6 +36,11 @@ public sealed class NotoFontFamilyStack(IResourceCache resCache, string variant 
     private string _fontSymbols = "/Fonts/NotoSans/NotoSansSymbols-{2}.ttf";
 
     /// <summary>
+    ///     Oblivion: fallback com glifos chineses (Noto Sans SC), entre a fonte principal e os símbolos.
+    /// </summary>
+    private string _fontCjk = "/Fonts/NotoSans/NotoSansSC-{2}.ttf";
+
+    /// <summary>
     ///     The fallback font path, exactly. (no string substitutions.)
     /// </summary>
     private string[] _extras = new[] { "/Fonts/NotoSans/NotoSansSymbols2-Regular.ttf" };
@@ -68,6 +73,8 @@ public sealed class NotoFontFamilyStack(IResourceCache resCache, string variant 
         var fontList = new List<string>()
         {
             string.Format(_fontPrimary, kindStr, simpleKindStr, boldOrRegularStr),
+            // Oblivion: glifos CJK para o chinês (zh-CN); a SC só tem Regular e Bold.
+            string.Format(_fontCjk, kindStr, simpleKindStr, boldOrRegularStr),
             string.Format(_fontSymbols, kindStr, simpleKindStr, boldOrRegularStr),
         };
         fontList.AddRange(_extras);

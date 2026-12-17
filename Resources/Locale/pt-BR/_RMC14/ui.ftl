@@ -31,6 +31,6 @@ rmc-ui-ghost-color-clear = Limpar
 
 rmc-ui-shoutout-nt = [bold]Nanotrasen financiado por: [color=green]{$name}[/color]![/bold]
 
-rmc-ui-discord = Discórdia
+rmc-ui-discord = Discord
 rmc-ui-patreon = Patreon
 

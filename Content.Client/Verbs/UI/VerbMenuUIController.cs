@@ -134,12 +134,14 @@ namespace Content.Client.Verbs.UI
         /// </summary>
         private void FillVerbPopup(ContextMenuPopup popup)
         {
+            // Oblivion - categorias agrupadas pela chave de tradução, não pelo texto: o servidor pode mandar o
+            // texto em outro idioma e "Debug" e "Depurar" não podem virar duas categorias.
             HashSet<string> listedCategories = new();
             var extras = new ValueList<string>(ExtraCategories.Count);
 
             foreach (var cat in ExtraCategories)
             {
-                extras.Add(cat.Text);
+                extras.Add(cat.Key);
             }
 
             foreach (var verb in CurrentVerbs)
@@ -150,17 +152,38 @@ namespace Content.Client.Verbs.UI
                     _context.AddElement(popup, element);
                 }
                 // Add the category if it's not an extra (this is to avoid shuffling if we're filling from server verbs response).
-                else if (!extras.Contains(verb.Category.Text) && listedCategories.Add(verb.Category.Text))
-                    AddVerbCategory(verb.Category, popup);
+                else if (!extras.Contains(verb.Category.Key) && listedCategories.Add(verb.Category.Key)) // Oblivion
+                    AddVerbCategory(LocalCategory(verb.Category), popup); // Oblivion
             }
 
             foreach (var category in ExtraCategories)
             {
-                if (listedCategories.Add(category.Text))
+                if (listedCategories.Add(category.Key)) // Oblivion
                     AddVerbCategory(category, popup);
             }
 
             popup.InvalidateMeasure();
+        }
+
+        /// <summary>
+        ///     Oblivion - usa a categoria montada pelo cliente quando existe uma com a mesma chave, para o nome da
+        ///     categoria sair no idioma do jogador mesmo quando os verbos vieram do servidor.
+        /// </summary>
+        private VerbCategory LocalCategory(VerbCategory category)
+        {
+            foreach (var extra in ExtraCategories)
+            {
+                if (extra.Key == category.Key)
+                    return extra;
+            }
+
+            foreach (var verb in CurrentVerbs)
+            {
+                if (verb.ClientExclusive && verb.Category?.Key == category.Key)
+                    return verb.Category;
+            }
+
+            return category;
         }
 
         /// <summary>
@@ -173,7 +196,7 @@ namespace Content.Client.Verbs.UI
             var drawIcons = false;
             foreach (var verb in CurrentVerbs)
             {
-                if (verb.Category?.Text == category.Text)
+                if (verb.Category?.Key == category.Key) // Oblivion
                 {
                     verbsInCategory.Add(verb);
                     drawIcons = drawIcons || verb.Icon != null || verb.IconEntity != null;
@@ -217,6 +240,11 @@ namespace Content.Client.Verbs.UI
                 return;
             }
 
+            // Oblivion - a lista do servidor substitui os verbos que o cliente montou sozinho. Se o cliente está em
+            // outro idioma, o mesmo verbo vem com texto diferente, apareceria duas vezes e a cópia do cliente não
+            // executaria (o servidor acha o verbo pelo texto). Ficam só os verbos que existem apenas no cliente.
+            // A predição continua: ao executar, o cliente busca de novo nos verbos locais.
+            CurrentVerbs.RemoveWhere(verb => !verb.ClientExclusive);
             CurrentVerbs.UnionWith(verbs);
             FillVerbPopup(popup);
         }

@@ -4,6 +4,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-silicon-emote-deathgasp =paralisa e cai mole, {POSS-ADJ($entity)} luzes crepitando na escuridão...
+# Oblivion: sem possessivo, que em pt-BR saía "deles"
+silicon-emote-deathgasp = paralisa e cai mole, com as luzes crepitando na escuridão...
 chat-emote-msg-deathgasp-silicon =de repente fica em silêncio, com um silvo de servos e um grito de miômeros moribundos.
 
