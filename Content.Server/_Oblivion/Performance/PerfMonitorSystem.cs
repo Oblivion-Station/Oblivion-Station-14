@@ -1,20 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Linq;
+using Content.Server.GameTicking;
 using Content.Shared._Oblivion.Performance;
 using Content.Shared.NPC;
 using Prometheus;
 using Robust.Server.Player;
 using Robust.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.ContentPack;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server._Oblivion.Performance;
 
 /// <summary>
 /// Junta as medidas de desempenho do servidor para o monitor de admin (comando perfmonitor).
-/// Só trabalha enquanto alguém está com o monitor aberto.
+/// Só trabalha enquanto alguém está com o monitor aberto ou há uma gravação de relatório.
 /// </summary>
 /// <remarks>
 /// O tempo por sistema vem do histograma que o EntitySystemManager do engine já mantém
@@ -28,6 +31,7 @@ public sealed partial class PerfMonitorSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IResourceManager _res = default!;
 
     /// <summary>
     /// O mesmo histograma do engine: o prometheus-net devolve a instância já registrada com esse nome.
@@ -46,6 +50,11 @@ public sealed partial class PerfMonitorSystem : EntitySystem
     private const int MaxSystems = 30;
     private const int MaxPrototypes = 25;
 
+    /// <summary>Limite de uma gravação, para ninguém esquecer o monitor ligado por dias.</summary>
+    public const int MaxRecordingMinutes = 120;
+
+    public static readonly ResPath ReportsDir = new("/perf-reports");
+
     private readonly List<OblivionPerfMonitorEui> _open = new();
     private readonly Dictionary<string, double> _lastSums = new();
 
@@ -53,51 +62,153 @@ public sealed partial class PerfMonitorSystem : EntitySystem
     private GameTick _lastTick;
     private int _lastGen0, _lastGen1, _lastGen2;
     private bool _hasBaseline;
+    private bool _active;
+    private PerfRecording? _recording;
 
     public PerfMonitorEuiState LastState { get; private set; } = new();
 
+    public bool IsRecording => _recording != null;
+
     public void Register(OblivionPerfMonitorEui eui)
     {
-        if (_open.Count == 0)
-        {
-            _systems.MetricsEnabled = true;
-            _hasBaseline = false;
-            TakeBaseline();
-        }
-
         _open.Add(eui);
+        UpdateActive();
     }
 
     public void Unregister(OblivionPerfMonitorEui eui)
     {
-        if (!_open.Remove(eui) || _open.Count > 0)
-            return;
+        _open.Remove(eui);
+        UpdateActive();
+    }
 
-        RestoreMetrics();
-        _lastSums.Clear();
-        LastState = new PerfMonitorEuiState();
+    /// <summary>
+    /// Começa a gravar. Falso se já houver uma gravação.
+    /// </summary>
+    public bool StartRecording(int minutes, string startedBy)
+    {
+        if (_recording != null)
+            return false;
+
+        minutes = Math.Clamp(minutes, 1, MaxRecordingMinutes);
+        _recording = new PerfRecording(DateTime.UtcNow, _timing.RealTime, TimeSpan.FromMinutes(minutes),
+            startedBy, ServerGameTicker.GetRoundId(_systems));
+        Log.Info($"Gravação de desempenho iniciada por {startedBy}, {minutes} min.");
+        UpdateActive();
+        return true;
+    }
+
+    /// <summary>
+    /// Encerra a gravação agora e salva o relatório. Devolve o caminho do arquivo, ou null se não havia gravação.
+    /// </summary>
+    public ResPath? StopRecording()
+    {
+        if (_recording is not { } recording)
+            return null;
+
+        _recording = null;
+        var elapsed = _timing.RealTime - recording.StartedReal;
+        var text = recording.BuildReport(DateTime.UtcNow, elapsed);
+        var path = ReportsDir / $"perf-{recording.StartedUtc:yyyy-MM-dd_HH-mm-ss}.md";
+
+        try
+        {
+            _res.UserData.CreateDir(ReportsDir);
+            using var writer = _res.UserData.OpenWriteText(path);
+            writer.Write(text);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Não consegui salvar o relatório de desempenho em {path}: {e}");
+        }
+
+        Log.Info($"Relatório de desempenho salvo em {path}.");
+        foreach (var eui in _open)
+        {
+            eui.SendReport(path.Filename, text);
+        }
+
+        UpdateActive();
+        return path;
+    }
+
+    /// <summary>
+    /// Relatórios salvos na pasta de dados do servidor, do mais novo para o mais antigo.
+    /// </summary>
+    public List<string> ListReports()
+    {
+        if (!_res.UserData.IsDir(ReportsDir))
+            return new List<string>();
+
+        return _res.UserData.DirectoryEntries(ReportsDir)
+            .Where(f => f.EndsWith(".md"))
+            .OrderByDescending(f => f)
+            .ToList();
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
 
-        if (_open.Count > 0)
-            RestoreMetrics();
+        if (_recording != null)
+            StopRecording();
         _open.Clear();
+        if (_active)
+            RestoreMetrics();
+        _active = false;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        if (_open.Count == 0 || _timing.RealTime - _lastRealTime < RefreshInterval)
+        if (!_active || _timing.RealTime - _lastRealTime < RefreshInterval)
             return;
 
-        LastState = BuildState();
+        var (state, allSystems) = BuildState();
+
+        if (_recording is { } recording)
+        {
+            var elapsed = _timing.RealTime - recording.StartedReal;
+            recording.Add(state, allSystems, elapsed);
+            state.Recording = true;
+            state.RecordingElapsedSeconds = (float) elapsed.TotalSeconds;
+            state.RecordingDurationSeconds = (float) recording.Duration.TotalSeconds;
+
+            if (elapsed >= recording.Duration)
+            {
+                StopRecording();
+                state.Recording = false;
+            }
+        }
+
+        LastState = state;
         foreach (var eui in _open)
         {
             eui.StateDirty();
+        }
+    }
+
+    /// <summary>
+    /// Liga as medidas do engine quando o monitor passa a ter uso, e desliga quando deixa de ter.
+    /// </summary>
+    private void UpdateActive()
+    {
+        var active = _open.Count > 0 || _recording != null;
+        if (active == _active)
+            return;
+
+        _active = active;
+        if (active)
+        {
+            _systems.MetricsEnabled = true;
+            _hasBaseline = false;
+            TakeBaseline();
+        }
+        else
+        {
+            RestoreMetrics();
+            _lastSums.Clear();
+            LastState = new PerfMonitorEuiState();
         }
     }
 
@@ -124,7 +235,7 @@ public sealed partial class PerfMonitorSystem : EntitySystem
         }
     }
 
-    private PerfMonitorEuiState BuildState()
+    private (PerfMonitorEuiState, List<PerfSystemEntry>) BuildState()
     {
         var state = new PerfMonitorEuiState();
 
@@ -148,11 +259,12 @@ public sealed partial class PerfMonitorSystem : EntitySystem
                 systems.Add(new PerfSystemEntry(name, msPerTick));
         }
 
-        state.Systems = systems.OrderByDescending(s => s.MsPerTick).Take(MaxSystems).ToList();
+        systems.Sort((a, b) => b.MsPerTick.CompareTo(a.MsPerTick));
+        state.Systems = systems.Take(MaxSystems).ToList();
 
         // Contagens de entidades.
         state.Entities = EntityManager.EntityCount;
-        state.ActiveNpcs = EntityManager.Count<ActiveNPCComponent>();
+        state.ActiveNpcs = Count<ActiveNPCComponent>();
         state.Players = _players.PlayerCount;
 
         var awake = 0;
@@ -201,7 +313,7 @@ public sealed partial class PerfMonitorSystem : EntitySystem
 
         TakeBaseline();
         _hasBaseline = true;
-        return state;
+        return (state, systems);
     }
 
     private string MapLabel(EntityUid mapUid)

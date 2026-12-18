@@ -44,6 +44,47 @@ public sealed class PerfMonitorEuiState : EuiStateBase
     public int Gen0Collections;
     public int Gen1Collections;
     public int Gen2Collections;
+
+    /// <summary>Há uma gravação de relatório em andamento.</summary>
+    public bool Recording;
+
+    public float RecordingElapsedSeconds;
+    public float RecordingDurationSeconds;
+}
+
+public static class PerfMonitorEuiMsg
+{
+    /// <summary>Cliente pede para gravar por alguns minutos e gerar um relatório no fim.</summary>
+    [Serializable, NetSerializable]
+    public sealed class StartRecording : EuiMessageBase
+    {
+        public int Minutes;
+
+        public StartRecording(int minutes)
+        {
+            Minutes = minutes;
+        }
+    }
+
+    /// <summary>Cliente pede para encerrar a gravação agora e gerar o relatório.</summary>
+    [Serializable, NetSerializable]
+    public sealed class StopRecording : EuiMessageBase
+    {
+    }
+
+    /// <summary>Relatório pronto, enviado uma vez a quem está com o monitor aberto.</summary>
+    [Serializable, NetSerializable]
+    public sealed class Report : EuiMessageBase
+    {
+        public string FileName;
+        public string Text;
+
+        public Report(string fileName, string text)
+        {
+            FileName = fileName;
+            Text = text;
+        }
+    }
 }
 
 [Serializable, NetSerializable]
