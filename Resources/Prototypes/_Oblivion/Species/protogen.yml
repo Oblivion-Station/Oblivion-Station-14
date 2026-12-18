@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Oblivion: Protogen portado de Far Horizons / Starlight (fskx/starlight-ss14, PR #4600, MIT),
+# reescrito para o sistema de corpo e marcações da Oblivion. Sem as subespécies do Starlight.
+
+- type: species
+  id: Protogen
+  name: species-name-protogen
+  roundStart: true
+  prototype: MobProtogen
+  dollPrototype: AppearanceProtogen
+  defaultSkinTone: "#ffda93"
+  skinColoration: Hues
+  defaultSoundsBySex:
+  - MaleProtogen
+  - FemaleProtogen
+  - MaleProtogen
+  voices:
+  - MaleProtogen
+  - FemaleProtogen
