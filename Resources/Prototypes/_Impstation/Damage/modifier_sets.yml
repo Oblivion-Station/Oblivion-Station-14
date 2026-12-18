@@ -5,3 +5,5 @@
   coefficients:
     Slash: 1.30
     Bloodloss: 2.00
+  # Oblivion: como os conjuntos de espécie do Trauma, munição perfurante fura armadura, não a espécie.
+  ignoreArmorPierceFlags: All
