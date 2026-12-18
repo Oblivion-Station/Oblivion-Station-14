@@ -62,3 +62,13 @@
 - PR #15 (sync fatiado) fechada como substituída pela #13; PR #17 (pasta `_Oblivion`) mergeada.
 - Medido após o squash: o merge-base com o Trauma continua `5d8ad0ff6a58` e um merge direto daria 25 conflitos, embora o delta real desde `f702894791` seja de 4 commits em 3 arquivos. Decisão do mantenedor: os próximos syncs aplicam o delta desde o último SHA integrado, sem mudar o ruleset; procedimento em `UPSTREAM-SYNC.md`.
 - `ROADMAP.md` atualizado: fases 4 a 7 concluídas; fases 2 e 3 parciais (triagem de 15 PRs do Whiskey e auditoria de licenças de assets pendentes) (auditoria de licenças de assets pendente); fase 8 em andamento.
+
+## 2026-12-12 - Testes de servidor, carga e conteúdo duplicado
+
+- Servidor buildado e testado numa VM GCP SPOT temporária (apagada no fim). Relatório completo em `TESTES-SERVIDOR-2026-12-12.md`.
+- Smoke test limpo, exceto 23 chaves Fluent duplicadas entre os dois Blood Cults. Correção e checagem `Locale keys` na PR #19, ainda não integrada.
+- Carga: mobs com IA são o limite (1500 extras levam o TPS a 5,5); cartas sem lag; explosões e atmos não chegaram a ser testados (o `explosion` foi chamado sem coordenadas, e no console do servidor isso falha sem explodir nada). Crash só por OOM com cerca de 30 mil mobs, sem exceção .NET.
+- Travamento confirmado numa segunda VM: com a Lavalândia habilitada, no início de toda rodada ela pré-carrega o planeta inteiro (981 chunks de marcador) e o servidor congela 17 a 23 s num único tick. Código idêntico ao upstream Trauma; correção pendente.
+- Jogo de cartas: vazamento das cartas escondidas para os clientes e testes de integração na PR #20, ainda não integrada.
+- Erro do `MegafaunaFieldSystem` em grid sendo apagado (flake de teste): PR #22.
+- PR #13 trouxe uma segunda implementação inteira do Blood Cult (cerca de 80 classes e 160 assets duplicados, alias `bloodcult` em dois presets). Decisão de qual manter pendente.
