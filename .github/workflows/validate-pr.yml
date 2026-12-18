@@ -53,3 +53,13 @@ jobs:
         persist-credentials: false
     - name: Check Fluent translations against en-US
       run: /usr/bin/python3 Tools/check_ftl_translations.py
+
+  locale:
+    name: Locale keys
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Check duplicate Fluent keys
+      run: /usr/bin/python3 Tools/check_ftl_duplicates.py
