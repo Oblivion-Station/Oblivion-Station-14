@@ -7,5 +7,5 @@ lobby-state-background-the-syndicate = O Sindicato
 lobby-state-background-the-mugshot = O Mugshot
 
 # Artists
-asardonicsailor= marinheiro asardônico
+asardonicsailor = asardonicsailor
 Hexanova = Hexanova

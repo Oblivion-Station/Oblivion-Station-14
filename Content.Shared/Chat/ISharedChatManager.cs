@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 using Robust.Shared.Network; // Trauma
 
 namespace Content.Shared.Chat;
@@ -35,5 +36,6 @@ public interface ISharedChatManager
     /// </summary>
     void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat,
         INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null,
-        bool canCoalesce = true, bool hidePopup = false, string? speechStyleClass = null); // Whiskey - CMSS runechat
+        bool canCoalesce = true, bool hidePopup = false, string? speechStyleClass = null, // Whiskey - CMSS runechat
+        LocalizedEmote? localizedEmote = null); // Oblivion
 }

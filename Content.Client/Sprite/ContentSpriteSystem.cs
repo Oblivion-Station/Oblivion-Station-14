@@ -119,6 +119,7 @@ public sealed partial class ContentSpriteSystem : EntitySystem
         {
             Text = Loc.GetString("export-entity-verb-get-data-text"),
             Category = VerbCategory.Debug,
+            ClientExclusive = true, // Oblivion - exporta no PC do jogador; o servidor não conhece este verbo
             Act = async () =>
             {
                 try

@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 // <Trauma>
 using Content.Shared.Speech;
 using Content.Trauma.Common.Chat;
@@ -71,7 +72,8 @@ public sealed partial class ChatSystem
     // Trauma - added name and obfuscated strings
     private void SendInVoiceRange(ChatChannel channel, string name, string message, string wrappedMessage, string obfuscated, string obfuscatedWrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null,
         LanguagePrototype? languageOverride = null, bool checkLOS = false, SpeechVerbPrototype? speech = null, Color? colorOverride = null,
-        string? speechStyleClass = null) // Whiskey - CMSS runechat
+        string? speechStyleClass = null, // Whiskey - CMSS runechat
+        LocalizedEmote? localizedEmote = null) // Oblivion
     {
         var language = languageOverride ?? _language.GetLanguage(source); // Trauma
 
@@ -122,7 +124,7 @@ public sealed partial class ChatSystem
                 }
                 // </Whiskey>
 
-                _chatManager.ChatMessageToOne(channel, message, wrappedMessage, source, entHideChat, session.Channel, author: author, speechStyleClass: speechStyleClass); // Whiskey - CMSS runechat
+                _chatManager.ChatMessageToOne(channel, message, wrappedMessage, source, entHideChat, session.Channel, author: author, speechStyleClass: speechStyleClass, localizedEmote: localizedEmote); // Whiskey - CMSS runechat; Oblivion - localizedEmote
             }
             else
                 _chatManager.ChatMessageToOne(channel, ev.Message, ev.WrappedMessage, source, entHideChat, session.Channel, author: author, speechStyleClass: speechStyleClass); // Whiskey - CMSS runechat
@@ -137,7 +139,7 @@ public sealed partial class ChatSystem
         }
         // </Whiskey>
 
-        _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range), speechStyleClass: speechStyleClass)); // Whiskey - CMSS runechat
+        _replay.RecordServerMessage(new ChatMessage(channel, message, wrappedMessage, GetNetEntity(source), null, MessageRangeHideChatForReplay(range), speechStyleClass: speechStyleClass) { LocalizedEmote = localizedEmote }); // Whiskey - CMSS runechat; Oblivion - localizedEmote
     }
 
     /// <summary>

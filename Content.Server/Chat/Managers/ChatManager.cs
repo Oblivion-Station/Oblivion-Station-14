@@ -1,3 +1,4 @@
+using Content.Shared._Oblivion.Chat; // Oblivion
 // <Trauma>
 using Content.Trauma.Common.Chat;
 using Content.Trauma.Common.LinkAccount;
@@ -362,7 +363,8 @@ internal sealed partial class ChatManager : IChatManager
     }
 
     public void ChatMessageToOne(ChatChannel channel, string message, string wrappedMessage, EntityUid source, bool hideChat, INetChannel client, Color? colorOverride = null, bool recordReplay = false, string? audioPath = null, float audioVolume = 0, NetUserId? author = null,
-        bool canCoalesce = true, bool hidePopup = false, string? speechStyleClass = null) // Whiskey - CMSS runechat
+        bool canCoalesce = true, bool hidePopup = false, string? speechStyleClass = null, // Whiskey - CMSS runechat
+        LocalizedEmote? localizedEmote = null) // Oblivion
     {
         var user = author == null ? null : EnsurePlayer(author);
         var netSource = _entityManager.GetNetEntity(source);
@@ -370,7 +372,10 @@ internal sealed partial class ChatManager : IChatManager
 
         wrappedMessage = PrependFollowButtonIfAppropriate(wrappedMessage, source, client);
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume,
-            canCoalesce, hidePopup, speechStyleClass); // Whiskey - CMSS runechat
+            canCoalesce, hidePopup, speechStyleClass) // Whiskey - CMSS runechat
+        {
+            LocalizedEmote = localizedEmote, // Oblivion
+        };
         _netManager.ServerSendMessage(new MsgChatMessage() { Message = msg }, client);
 
         if (!recordReplay)

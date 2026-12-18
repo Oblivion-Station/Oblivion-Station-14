@@ -1,3 +1,5 @@
+using Content.Shared._Oblivion.CCVar; // Oblivion
+using Content.Shared.Localizations; // Oblivion
 // <Trauma>
 using Content.Trauma.Common.CollectiveMind;
 using Content.Trauma.Common.Input;
@@ -63,6 +65,7 @@ public sealed partial class ChatUIController : UIController
     [Dependency] private IStateManager _state = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IReplayRecordingManager _replayRecording = default!;
+    [Dependency] private ContentLocalizationManager _contentLoc = default!; // Oblivion
 
     [UISystemDependency] private readonly ExamineSystem? _examine = default;
     [UISystemDependency] private readonly GhostSystem? _ghost = default;
@@ -894,12 +897,56 @@ public sealed partial class ChatUIController : UIController
     private void OnChatMessage(MsgChatMessage message)
     {
         var msg = message.Message;
+        LocalizeEmote(msg); // Oblivion
         ProcessChatMessage(msg, !msg.HidePopup); // Trauma - added msg.HidePopup
 
         if ((msg.Channel & ChatChannel.AdminRelated) == 0 ||
             _config.GetCVar(CCVars.ReplayRecordAdminChat))
         {
             _replayRecording.RecordClientMessage(msg);
+        }
+    }
+
+    /// <summary>
+    /// Oblivion - emote de protótipo chega montado no idioma do servidor. Se o jogador usa outro idioma, troca a
+    /// ação (e o texto do balão) pela tradução local da mesma chave. O resto da mensagem pronta fica como veio
+    /// (nome, formatação, botão de seguir). Sem a entidade no cliente ou sem a chave, fica o texto do servidor:
+    /// várias chaves usam $entity (POSS-ADJ etc.) e sem ela a tradução sairia quebrada. Isso só acontece com
+    /// quem recebe o emote de longe, fora do PVS (ex.: ghost).
+    /// </summary>
+    private void LocalizeEmote(ChatMessage msg)
+    {
+        if (msg.LocalizedEmote is not { } emote)
+            return;
+
+        if (_config.GetCVar(OblivionCCVars.ServerCulture) == _contentLoc.ActiveCulture)
+            return;
+
+        if (!_ent.TryGetEntity(msg.SenderEntity, out var source)
+            || !Loc.TryGetString(emote.ActionLocId, out var action, ("entity", source.Value)))
+            return;
+
+        // O servidor insere a ação sem markup e sem escape; a tradução local entra escapada, para um "[" numa
+        // tradução não virar tag nem lançar exceção ao montar a mensagem.
+        var serverAction = FormattedMessage.RemoveMarkupPermissive(emote.ServerAction);
+        var localAction = FormattedMessage.EscapeText(FormattedMessage.RemoveMarkupPermissive(action));
+        var index = msg.WrappedMessage.LastIndexOf(serverAction, StringComparison.Ordinal);
+        if (index >= 0)
+        {
+            msg.WrappedMessage = string.Concat(
+                msg.WrappedMessage.AsSpan(0, index),
+                localAction,
+                msg.WrappedMessage.AsSpan(index + serverAction.Length));
+        }
+
+        if (emote.BubbleLocId != null)
+        {
+            if (Loc.TryGetString(emote.BubbleLocId, out var bubble))
+                msg.Message = bubble;
+        }
+        else if (msg.Message == emote.ServerAction)
+        {
+            msg.Message = action;
         }
     }
 
