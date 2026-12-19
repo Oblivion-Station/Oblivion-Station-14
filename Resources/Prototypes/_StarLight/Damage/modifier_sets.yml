@@ -18,3 +18,5 @@
       # 2,7 vezes o humano. Medido em jogo: humano 20, Shadekin 54.
     Shock: 1.25
       # Whiskey: dano extra por radiação retirado por decisão da administração.
+  # Oblivion: como os conjuntos de espécie do Trauma, munição perfurante fura armadura, não a espécie.
+  ignoreArmorPierceFlags: All
