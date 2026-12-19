@@ -9,18 +9,28 @@ namespace Content.Shared._RMC14.PlayingCards;
 /// Componente para cartas individuais.
 /// Portado do RMC-14 (PR #9173).
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(SharedPlayingCardSystem))]
 public sealed partial class PlayingCardComponent : Component
 {
-    [DataField, AutoNetworkedField]
+    // Oblivion: estado manual por sessão (SharedPlayingCardSystem.State.cs).
+    public override bool SessionSpecific => true;
+
+    [DataField]
     public CardSuit Suit = CardSuit.Spades;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public CardRank Rank = CardRank.Ace;
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public bool FaceUp = true;
+
+    /// <summary>
+    /// Oblivion: no cliente, falso quando o servidor escondeu naipe e valor.
+    /// No servidor é sempre verdadeiro.
+    /// </summary>
+    [ViewVariables]
+    public bool Known = true;
 }
 
 [Serializable, NetSerializable]
