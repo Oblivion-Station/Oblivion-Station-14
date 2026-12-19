@@ -10,9 +10,9 @@ Use `fix/`, `feature/`, `maintenance/` e `docs/` para branches. Preserve o padr�
 
 ## Sincronização com a Trauma
 
-Revise o upstream a cada duas semanas e antecipe a revisão quando houver correção relevante. Registre base comum, SHA alvo e gitlinks do conteúdo e da engine. Simule o merge com `git merge-tree` e liste as resoluções que afetam comportamento. Mantenha engine, solução e dependências acopladas na mesma entrega compilável. Acompanhe caminhos locais alterados, incluindo economia, Dwaine, Operativo Oculto, cartas, mapas, traduções e changelog.
+Revise o upstream a cada duas semanas e antecipe a revisão quando houver correção relevante. Registre o último SHA integrado, o SHA alvo e os gitlinks do conteúdo e da engine. Aplique o delta entre os dois SHAs, como descrito em `UPSTREAM-SYNC.md`, e liste as resoluções que afetam comportamento. Mantenha engine, solução e dependências acopladas na mesma entrega compilável. Acompanhe caminhos locais alterados, incluindo economia, Dwaine, Operativo Oculto, cartas, mapas, traduções e changelog.
 
-A referência para integração é o resultado no mesmo SHA de DebugOpt, Release, linter, testes unitários, integração, mapas e packaging. Preserve a ancestralidade da Trauma com merge commit quando a proteção da branch permitir. Mudança de engine pede conexão real pelo launcher antes da produção.
+A referência para integração é o resultado no mesmo SHA de DebugOpt, Release, linter, testes unitários, integração, mapas e packaging. Como a `master` exige histórico linear, o sync entra por squash e o git não registra a ancestralidade com a Trauma: o último SHA integrado fica registrado em `UPSTREAM-SYNC.md`. Mudança de engine pede conexão real pelo launcher antes da produção.
 
 ## Publicação
 

@@ -10,11 +10,14 @@ namespace Content.Shared._RMC14.PlayingCards;
 /// Componente para um baralho de cartas.
 /// Portado do RMC-14 (PR #9173).
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(SharedPlayingCardSystem))]
 public sealed partial class PlayingCardDeckComponent : Component
 {
-    [DataField, AutoNetworkedField]
+    /// <summary>
+    /// Oblivion: só o servidor conhece a ordem; o cliente recebe a contagem.
+    /// </summary>
+    [DataField]
     public List<int> CardOrder = new();
 
     [DataField]
@@ -26,6 +29,6 @@ public sealed partial class PlayingCardDeckComponent : Component
     [DataField]
     public SoundSpecifier? ShuffleSound = new SoundPathSpecifier("/Audio/_RMC14/Handling/paper_drop.ogg");
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public int MaxCards = 52;
 }
