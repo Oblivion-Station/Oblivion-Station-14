@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Oblivion: EMP no Protogen. Origem (Far Horizons): 5 s de atordoamento, 2 s no chão,
+# 15 s a 50% de velocidade, 2 s cego, larga o que segura, 10 choque + 10 calor.
+# Aqui fica mais curto e só com choque: o IPC, que é robô inteiro, já fica até 15 s
+# paralisado (EmpStunSystem), e o Protogen é metade carne. Continua sendo a fraqueza
+# que define a espécie: uma granada de EMP derruba e tira as mãos do Protogen.
+
+- type: entityEffect
+  id: ProtogenEmp
+  effects:
+  - !type:ModifyKnockdown
+    time: 3
+    type: Update
+    drop: true
+  - !type:MovementSpeedModifier
+    time: 10
+    walkSpeedModifier: 0.6
+    sprintSpeedModifier: 0.6
+    effectProto: ProtogenEmpSlowdownStatusEffect
+  - !type:ModifyStatusEffect
+    effectProto: StatusEffectBlindness
+    time: 2
+    type: Update
+  - !type:HealthChange
+    ignoreResistances: false
+    damage:
+      types:
+        Shock: 10
+  - !type:Jitter
+
+# Status próprio: se dividisse o do taser, um tiro de taser durante o EMP trocaria a
+# intensidade de um pela duração do outro.
+- type: entity
+  parent: StatusEffectSlowdown
+  id: ProtogenEmpSlowdownStatusEffect
+  name: EMP slowdown

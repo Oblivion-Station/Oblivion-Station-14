@@ -1,0 +1,333 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Oblivion: corpo do Protogen no sistema de órgãos visuais da Oblivion (modelo: Vulpkanin).
+# Sprites de Far Horizons/Starlight em _FarHorizons/Mobs/Species/Protogen (CC-BY-SA, créditos no meta.json).
+
+- type: markingsGroup
+  parent: Undergarments
+  id: Protogen
+  limits:
+    enum.HumanoidVisualLayers.Hair:
+      limit: 1
+      required: false
+    enum.HumanoidVisualLayers.FacialHair:
+      limit: 0
+      required: false
+    enum.HumanoidVisualLayers.HeadTop:
+      limit: 1
+      required: true
+      default: [ ProtogenEars ]
+    enum.HumanoidVisualLayers.HeadSide:
+      limit: 1
+      required: false
+    # Visor (cabeça)
+    enum.HumanoidVisualLayers.Snout:
+      limit: 1
+      required: true
+      default: [ ProtogenVisor ]
+    # LED do rosto, por cima do visor (cabeça)
+    enum.HumanoidVisualLayers.SnoutCover:
+      limit: 1
+      required: true
+      default: [ ProtogenLEDFace ]
+    enum.HumanoidVisualLayers.Tail:
+      limit: 1
+      required: true
+      default: [ ProtogenTail ]
+    # Luzes e placas do corpo (tronco). Cada marcação entra logo acima da camada base,
+    # então a primeira da lista fica por cima: as luzes vêm antes das placas.
+    enum.HumanoidVisualLayers.Overlay:
+      limit: 2
+      required: true
+      default: [ ProtogenLights, ProtogenMediumArmor ]
+    enum.HumanoidVisualLayers.Chest:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.LArm:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.RArm:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.LHand:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.RHand:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.LLeg:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.RLeg:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.LFoot:
+      limit: 2
+      required: false
+    enum.HumanoidVisualLayers.RFoot:
+      limit: 2
+      required: false
+
+- type: entity
+  parent: BaseSpeciesAppearance
+  id: AppearanceProtogen
+  categories: [ HideSpawnMenu ]
+  name: protogen appearance
+  components:
+  - type: InitialBody
+    organs:
+      Torso: OrganProtogenTorso
+      Head: OrganProtogenHead
+      Tail: OrganProtogenTail
+      ArmLeft: OrganProtogenArmLeft
+      ArmRight: OrganProtogenArmRight
+      HandRight: OrganProtogenHandRight
+      HandLeft: OrganProtogenHandLeft
+      LegLeft: OrganProtogenLegLeft
+      LegRight: OrganProtogenLegRight
+      FootLeft: OrganProtogenFootLeft
+      FootRight: OrganProtogenFootRight
+      Brain: OrganProtogenBrain
+      Eyes: OrganProtogenEyes
+      Tongue: OrganProtogenTongue
+      Appendix: OrganProtogenAppendix
+      Ears: OrganProtogenEars
+      Lungs: OrganProtogenLungs
+      Heart: OrganProtogenHeart
+      Stomach: OrganProtogenStomach
+      Liver: OrganProtogenLiver
+      Kidneys: OrganProtogenKidneys
+  - type: HumanoidProfile
+    species: Protogen
+  - type: Inventory
+    femaleDisplacements:
+      jumpsuit:
+        sizeMaps:
+          32:
+            sprite: _FarHorizons/Mobs/Species/Protogen/displacement.rsi
+            state: jumpsuit-female
+
+- type: entity
+  parent:
+  - AppearanceProtogen
+  - BaseSpeciesMobOrganic
+  id: MobProtogen
+  name: Urist McToaster
+  components:
+  - type: Icon
+    sprite: _FarHorizons/Mobs/Species/Protogen/parts.rsi
+    state: full
+  - type: Speech
+    speechSounds: Borg
+    speechVerb: Robotic
+  - type: TypingIndicator
+    proto: robot
+  - type: Damageable
+    damageModifierSet: Protogen
+  # Meio robô: a solda conserta dano bruto, inclusive em si mesmo (mais devagar).
+  # Os 30 passam pelo HealingModifier abaixo e viram 15 por solda: 7,5/s com outra pessoa
+  # soldando e 3,75/s em si mesmo. O IPC, que é robô inteiro, faz 40 a cada 3 s.
+  # Sem repetição automática: o RepairableSystem repete enquanto houver *qualquer* dano,
+  # então com só dano de calor/tóxico a solda gastaria combustível sem curar nada.
+  - type: Repairable
+    doAfterDelay: 2
+    allowSelfRepair: true
+    selfRepairPenalty: 2
+    autoDoAfter: false
+    fuelCost: 10
+    damage:
+      groups:
+        Brute: -30
+  # Toda cura pela metade (química, tópica, solda, regeneração): o Protogen tem duas
+  # fontes de cura, a médica e a solda, e cada uma rende metade. Valor de origem (Far Horizons).
+  - type: HealingModifier
+    modifier: 0.5
+  # EMP derruba e cega por pouco tempo e deixa lento; o IPC, robô inteiro, fica até 15 s paralisado.
+  - type: EmpEffects
+    effects: ProtogenEmp
+  - type: Vocal
+    emoteSounds: MaleProtogen
+  - type: Tag
+    tags:
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
+    - MachineEmotes
+  - type: GuideHelp
+    guides:
+    - Protogen
+  - type: LanguageSpeaker
+    speaks:
+    - TauCetiBasic
+    - RobotTalk
+    understands:
+    - TauCetiBasic
+    - RobotTalk
+  # O dano de temperatura do ambiente ignora o damageModifierSet (ignoreResistances),
+  # então os coeficientes do Protogen (frio x0,5, calor x1,2) entram direto aqui,
+  # sobre a base humana (species_base.yml: frio 0,1, calor 0,3, limites 273,15/316,15 K).
+  - type: TemperatureDamage
+    heatDamageThreshold: 316.15
+    coldDamageThreshold: 273.15
+    coldDamage:
+      types:
+        Cold: 0.05
+    heatDamage:
+      types:
+        Heat: 0.36
+
+# Órgãos
+
+- type: entity
+  parent: OrganBaseOrganic
+  id: OrganProtogen
+  abstract: true
+  suffix: protogen
+
+- type: entity
+  id: OrganProtogenMetabolizer
+  abstract: true
+  components:
+  - type: Metabolizer
+    metabolizerTypes: [ Human ]
+
+- type: entity
+  parent: OrganProtogen
+  id: OrganProtogenInternal
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/organs.rsi
+
+- type: entity
+  id: OrganProtogenVisual
+  abstract: true
+  components:
+  - type: VisualOrgan
+    data:
+      sprite: _FarHorizons/Mobs/Species/Protogen/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: Protogen
+
+- type: entity
+  parent: [ OrganProtogen, OrganProtogenVisual ]
+  id: OrganProtogenExternal
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _FarHorizons/Mobs/Species/Protogen/parts.rsi
+
+- type: entity
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorsoTailed, OrganProtogenExternal ]
+  id: OrganProtogenTorso
+
+- type: entity
+  parent: [ OrganBaseHead, OrganProtogenExternal ]
+  id: OrganProtogenHead
+  components:
+  # Capacetes e máscaras escondem visor, orelhas e cabelo; o LED do rosto some junto com o visor.
+  - type: VisualOrganMarkings
+    hideableLayers:
+    - enum.HumanoidVisualLayers.Snout
+    - enum.HumanoidVisualLayers.HeadTop
+    - enum.HumanoidVisualLayers.HeadSide
+    - enum.HumanoidVisualLayers.Hair
+    - enum.HumanoidVisualLayers.FacialHair
+    dependentHidingLayers:
+      enum.HumanoidVisualLayers.Snout:
+      - enum.HumanoidVisualLayers.SnoutCover
+  - type: Sprite
+    state: head_m
+  - type: VisualOrgan
+    data:
+      state: head_m
+    sexStateOverrides:
+      Male: head_m
+      Female: head_f
+
+# A cauda vem só da marcação; o órgão não desenha nada (mesmo esquema da Vulpkanin no Trauma).
+- type: entity
+  parent: [ OrganBaseTail, OrganProtogenExternal ]
+  id: OrganProtogenTail
+  components:
+  # Sprite da cauda solta (arrancada); o parts.rsi não tem o estado "tail" que o OrganBaseTail usa.
+  - type: Sprite
+    sprite: _FarHorizons/Mobs/Customization/protogen/protogen.rsi
+    state: tail_protogen
+  - type: VisualOrgan
+    data:
+      sprite: _Trauma/empty.rsi
+      state: empty
+
+- type: entity
+  parent: [ OrganBaseArmLeft, OrganProtogenExternal ]
+  id: OrganProtogenArmLeft
+
+- type: entity
+  parent: [ OrganBaseArmRight, OrganProtogenExternal ]
+  id: OrganProtogenArmRight
+
+- type: entity
+  parent: [ OrganBaseHandLeft, OrganProtogenExternal ]
+  id: OrganProtogenHandLeft
+
+- type: entity
+  parent: [ OrganBaseHandRight, OrganProtogenExternal ]
+  id: OrganProtogenHandRight
+
+- type: entity
+  parent: [ OrganBaseLegLeft, OrganProtogenExternal ]
+  id: OrganProtogenLegLeft
+
+- type: entity
+  parent: [ OrganBaseLegRight, OrganProtogenExternal ]
+  id: OrganProtogenLegRight
+
+- type: entity
+  parent: [ OrganBaseFootLeft, OrganProtogenExternal ]
+  id: OrganProtogenFootLeft
+
+- type: entity
+  parent: [ OrganBaseFootRight, OrganProtogenExternal ]
+  id: OrganProtogenFootRight
+
+- type: entity
+  parent: [ OrganBaseBrain, OrganSpriteHumanInternal, OrganProtogenInternal ]
+  id: OrganProtogenBrain
+
+- type: entity
+  parent: [ OrganProtogenVisual, OrganBaseEyes, OrganProtogenInternal ]
+  id: OrganProtogenEyes
+
+- type: entity
+  parent: [ OrganBaseTongue, OrganProtogenInternal ]
+  id: OrganProtogenTongue
+
+- type: entity
+  parent: [ OrganBaseAppendix, OrganProtogenInternal ]
+  id: OrganProtogenAppendix
+
+- type: entity
+  parent: [ OrganBaseEars, OrganProtogenInternal ]
+  id: OrganProtogenEars
+
+- type: entity
+  parent: [ OrganBaseLungs, OrganProtogenInternal, OrganProtogenMetabolizer ]
+  id: OrganProtogenLungs
+
+- type: entity
+  parent: [ OrganBaseHeart, OrganProtogenInternal, OrganProtogenMetabolizer ]
+  id: OrganProtogenHeart
+
+- type: entity
+  parent: [ OrganBaseStomach, OrganProtogenInternal, OrganProtogenMetabolizer ]
+  id: OrganProtogenStomach
+
+- type: entity
+  parent: [ OrganBaseLiver, OrganProtogenInternal, OrganProtogenMetabolizer ]
+  id: OrganProtogenLiver
+
+- type: entity
+  parent: [ OrganBaseKidneys, OrganProtogenInternal, OrganProtogenMetabolizer ]
+  id: OrganProtogenKidneys
