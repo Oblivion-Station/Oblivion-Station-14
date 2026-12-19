@@ -20,10 +20,21 @@ public sealed partial class DeviceListSystem : SharedDeviceListSystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<DeviceListComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<DeviceListComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<DeviceListComponent, BeforeBroadcastAttemptEvent>(OnBeforeBroadcast);
         SubscribeLocalEvent<DeviceListComponent, BeforePacketSentEvent>(OnBeforePacketSent);
         SubscribeLocalEvent<BeforeSerializationEvent>(OnMapSave);
+    }
+
+    private void OnStartup(Entity<DeviceListComponent> ent, ref ComponentStartup args)
+    {
+        // Oblivion: mapas herdados (ex.: Atlas) podem ter DeviceList.devices sem o deviceLists reverso no YAML.
+        foreach (var device in ent.Comp.Devices)
+        {
+            if (_deviceNetworkQuery.TryGetComponent(device, out var comp))
+                comp.DeviceLists.Add(ent.Owner);
+        }
     }
 
     // Goobstation - Fix desync of configurator lists
