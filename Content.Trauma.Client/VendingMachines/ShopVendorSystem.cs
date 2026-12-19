@@ -110,7 +110,8 @@ public sealed partial class ShopVendorSystem : SharedShopVendorSystem
 
     private void HideLayer(Entity<SpriteComponent?> ent, VendingMachineVisualLayers key)
     {
-        if (_sprite.TryGetLayer(ent, key, out var layer, true))
+        // Oblivion: nem toda máquina (ex.: VendingMachineSalvage, Loja Geral) declara a camada Screen.
+        if (_sprite.TryGetLayer(ent, key, out var layer, false))
             _sprite.LayerSetVisible(layer, false);
     }
 }

@@ -14,6 +14,8 @@ public sealed partial class UnremoveableOrganSystem : EntitySystem
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private IGameTiming _timing = default!;
 
+    private readonly HashSet<EntityUid> _gibbingBodies = new(); // Oblivion
+
     public override void Initialize()
     {
         base.Initialize();
@@ -49,7 +51,18 @@ public sealed partial class UnremoveableOrganSystem : EntitySystem
         if (HasComp<ChildOrganComponent>(ent) || _body.GetBody(ent.Owner) is not {} body)
             return;
 
-        Log.Info($"Root part {ToPrettyString(ent)} was gibbed, gibbing {ToPrettyString(ent)} too!");
-        _gibbing.Gib(body);
+        // Oblivion: evita reentrância quando Gib(body) dispara BeingGibbedEvent novamente no órgão raiz.
+        if (TerminatingOrDeleted(body) || !_gibbingBodies.Add(body))
+            return;
+
+        try
+        {
+            Log.Info($"Root part {ToPrettyString(ent)} was gibbed, gibbing {ToPrettyString(body)} too!");
+            _gibbing.Gib(body);
+        }
+        finally
+        {
+            _gibbingBodies.Remove(body);
+        }
     }
 }
