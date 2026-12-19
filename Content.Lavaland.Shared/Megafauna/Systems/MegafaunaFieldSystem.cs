@@ -119,7 +119,12 @@ public sealed partial class MegafaunaFieldSystem : EntitySystem
         // replicating, or for a stale Walls list. The field is centered on its
         // activation point rather than the boss's death position because mobile
         // bosses can cross most of the arena during combat.
-        if (recoverNearby && ent.Comp.FieldOrigin is { } origin && origin.IsValid(EntityManager))
+        // Oblivion: skip the lookup while the arena's grid or map is being
+        // deleted (round end, map unload, test pair cleanup). Its broadphase is
+        // already gone and EntityLookup logs "Can't resolve BroadphaseComponent";
+        // the walls are going away with the map anyway.
+        if (recoverNearby && ent.Comp.FieldOrigin is { } origin && origin.IsValid(EntityManager) &&
+            !IsTearingDown(origin))
         {
             var size = ent.Comp.WallShape.DefaultSize ?? ent.Comp.WallShape.Size;
             var offset = ent.Comp.WallShape.DefaultOffset ?? ent.Comp.WallShape.Offset;
@@ -141,6 +146,16 @@ public sealed partial class MegafaunaFieldSystem : EntitySystem
         ent.Comp.FieldOrigin = null;
         ent.Comp.Enabled = false;
         Dirty(ent);
+    }
+
+    private bool IsTearingDown(EntityCoordinates coords)
+    {
+        if (TerminatingOrDeleted(coords.EntityId))
+            return true;
+
+        var xform = Transform(coords.EntityId);
+        return (xform.GridUid is { } grid && TerminatingOrDeleted(grid)) ||
+               (xform.MapUid is { } map && TerminatingOrDeleted(map));
     }
 
     private record struct MegafaunaSpawnFieldJob : IRobustJob

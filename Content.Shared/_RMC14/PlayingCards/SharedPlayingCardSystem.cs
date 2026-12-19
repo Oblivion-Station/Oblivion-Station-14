@@ -59,6 +59,8 @@ public abstract partial class SharedPlayingCardSystem : EntitySystem
         _cardQuery = GetEntityQuery<PlayingCardComponent>();
         _handQuery = GetEntityQuery<PlayingCardHandComponent>();
 
+        InitializeState();
+
         // Eventos de carta
         SubscribeLocalEvent<PlayingCardComponent, UseInHandEvent>(OnCardUseInHand);
         SubscribeLocalEvent<PlayingCardComponent, ExaminedEvent>(OnCardExamined);
@@ -120,7 +122,7 @@ public abstract partial class SharedPlayingCardSystem : EntitySystem
 
     private void OnCardExamined(Entity<PlayingCardComponent> ent, ref ExaminedEvent args)
     {
-        if (!ent.Comp.FaceUp)
+        if (!ent.Comp.FaceUp || !ent.Comp.Known)
         {
             args.PushMarkup(Loc.GetString("rmc-playing-card-examine-face-down"));
             return;
@@ -487,7 +489,7 @@ public abstract partial class SharedPlayingCardSystem : EntitySystem
     private void OnHandExamined(Entity<PlayingCardHandComponent> ent, ref ExaminedEvent args)
     {
         var count = ent.Comp.Cards.Count;
-        if (!ent.Comp.FaceUp)
+        if (!ent.Comp.FaceUp || !ent.Comp.Known)
         {
             args.PushMarkup(Loc.GetString("rmc-playing-card-hand-examine-hidden", ("count", count)));
             return;
