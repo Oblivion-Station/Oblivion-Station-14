@@ -56,6 +56,9 @@ public sealed partial class DeviceListSystem : SharedDeviceListSystem
                 Log.Error($"Found deleted device {ToPrettyString(dev)} in Devices of {ToPrettyString(listUid)}!");
                 continue;
             }
+            // Oblivion: durante deleções em lote (explosões), o dispositivo pode já estar em encerramento.
+            if (TerminatingOrDeleted(dev))
+                continue;
             if (!deviceQuery.TryGetComponent(dev, out var comp))
             {
                 Log.Error($"Failed to find DeviceNetworkComponent of {ToPrettyString(dev)} in {ToPrettyString(listUid)} Devices");
