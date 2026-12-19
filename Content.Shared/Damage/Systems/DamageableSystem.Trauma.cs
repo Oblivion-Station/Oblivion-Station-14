@@ -44,6 +44,7 @@ public sealed partial class DamageableSystem
     public DamageSpecifier GetVitalDamage(DamageSpecifier damage)
     {
         var vitalDamage = new DamageSpecifier();
+        vitalDamage.CopyMetadata(damage); // Oblivion - mantém penetração de armadura no dano vital
         foreach (var type in _vitalOnlyDamageTypes)
         {
             if (damage.DamageDict.TryGetValue(type, out var amount))

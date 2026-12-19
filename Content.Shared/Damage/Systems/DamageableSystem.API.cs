@@ -292,10 +292,30 @@ public sealed partial class DamageableSystem
         // apply healing to each individual part
         if (_bodyQuery.TryComp(ent, out var body))
         {
+            // <Oblivion> - cura reduzida (HealingModifier) aplicada antes do limite de cada parte
+            var scoped = _healingModifier.BeginBodyHeal(ent, ref amount);
+            if (amount >= 0)
+            {
+                if (scoped)
+                    _healingModifier.EndBodyHeal(ent);
+                return damageChange;
+            }
+
+            try
+            {
+            // </Oblivion>
             foreach (var organ in _body.GetExternalOrgans((ent, body)))
             {
                 damageChange += HealEvenly(organ.Owner, amount, group, origin);
             }
+            // <Oblivion>
+            }
+            finally
+            {
+                if (scoped)
+                    _healingModifier.EndBodyHeal(ent);
+            }
+            // </Oblivion>
             return damageChange;
         }
         // </Trauma>
@@ -373,10 +393,30 @@ public sealed partial class DamageableSystem
         // <Trauma> - apply healing to each individual part
         if (_bodyQuery.TryComp(ent, out var body))
         {
+            // <Oblivion> - cura reduzida (HealingModifier) aplicada antes do limite de cada parte
+            var scoped = _healingModifier.BeginBodyHeal(ent, ref amount);
+            if (amount >= 0)
+            {
+                if (scoped)
+                    _healingModifier.EndBodyHeal(ent);
+                return damageChange;
+            }
+
+            try
+            {
+            // </Oblivion>
             foreach (var organ in _body.GetExternalOrgans((ent, body)))
             {
                 damageChange += HealDistributed(organ.Owner, amount, group, origin);
             }
+            // <Oblivion>
+            }
+            finally
+            {
+                if (scoped)
+                    _healingModifier.EndBodyHeal(ent);
+            }
+            // </Oblivion>
             return damageChange;
         }
         // </Trauma>
