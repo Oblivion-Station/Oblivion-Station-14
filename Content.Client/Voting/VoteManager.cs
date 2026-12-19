@@ -33,6 +33,7 @@ namespace Content.Client.Voting
         [Dependency] private IClientNetManager _netManager = default!;
         [Dependency] private IGameTiming _gameTiming = default!;
         [Dependency] private IResourceCache _res = default!;
+        [Dependency] private ILogManager _logManager = default!; // Oblivion
 
         private readonly Dictionary<StandardVoteType, TimeSpan> _standardVoteTimeouts = new();
         private readonly Dictionary<int, ActiveVote> _votes = new();
@@ -50,7 +51,13 @@ namespace Content.Client.Voting
         public void Initialize()
         {
             const string sound = "/Audio/Effects/voteding.ogg";
-            _voteSource = _audio.CreateAudioSource(_res.GetResource<AudioResource>(sound));
+            // Oblivion: sem dispositivo de áudio o OpenAL não cria o buffer e GetResource lança
+            // InvalidOperationException fora de qualquer try, derrubando o cliente na
+            // inicialização. Sem o som, a votação segue funcionando, só sem o aviso sonoro.
+            if (_res.TryGetResource<AudioResource>(sound, out var voteSound))
+                _voteSource = _audio.CreateAudioSource(voteSound);
+            else
+                _logManager.GetSawmill("vote").Warning($"Não foi possível carregar {sound}; votações sem som.");
 
             if (_voteSource != null)
             {

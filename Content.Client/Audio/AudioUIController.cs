@@ -55,8 +55,7 @@ public sealed partial class AudioUIController : UIController
         if (!string.IsNullOrEmpty(value))
         {
             var resource = GetSoundOrFallback(value, CCVars.UIClickSound.DefaultValue);
-            var source =
-                _audioManager.CreateAudioSource(resource);
+            var source = resource == null ? null : _audioManager.CreateAudioSource(resource);
 
             if (source != null)
             {
@@ -78,8 +77,7 @@ public sealed partial class AudioUIController : UIController
         if (!string.IsNullOrEmpty(value))
         {
             var hoverResource = GetSoundOrFallback(value, CCVars.UIHoverSound.DefaultValue);
-            var hoverSource =
-                _audioManager.CreateAudioSource(hoverResource);
+            var hoverSource = hoverResource == null ? null : _audioManager.CreateAudioSource(hoverResource);
 
             if (hoverSource != null)
             {
@@ -96,11 +94,19 @@ public sealed partial class AudioUIController : UIController
         }
     }
 
-    private AudioResource GetSoundOrFallback(string path, string fallback)
+    // Oblivion: devolve null em vez de lançar quando nem o som nem o fallback carregam
+    // (por exemplo, sem dispositivo de áudio); a UI fica sem som de clique e de hover.
+    private AudioResource? GetSoundOrFallback(string path, string fallback)
     {
-        if (!_cache.TryGetResource(path, out AudioResource? resource))
-            return _cache.GetResource<AudioResource>(fallback);
+        if (_cache.TryGetResource(path, out AudioResource? resource))
+            return resource;
 
-        return resource;
+        if (_cache.TryGetResource(fallback, out resource))
+            return resource;
+
+        Log.Warning(path == fallback
+            ? $"Não foi possível carregar {path}; interface sem som."
+            : $"Não foi possível carregar {path} nem {fallback}; interface sem som.");
+        return null;
     }
 }
