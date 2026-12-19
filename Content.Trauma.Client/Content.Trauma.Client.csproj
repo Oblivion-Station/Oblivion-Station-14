@@ -12,6 +12,10 @@
 		<ProjectReference Include="../Content.Goobstation.Client/Content.Goobstation.Client.csproj" />
 		<ProjectReference Include="../Content.Trauma.Shared/Content.Trauma.Shared.csproj" />
 		<ProjectReference Include="../Content.Client/Content.Client.csproj" />
+		<!-- Oblivion: o projeto de entrada compila todos os módulos; sem isso, build ou run só deste projeto sobe sem Lavaland, Medical e Factory -->
+		<ProjectReference Include="../Content.Factory.Client/Content.Factory.Client.csproj" />
+		<ProjectReference Include="../Content.Lavaland.Client/Content.Lavaland.Client.csproj" />
+		<ProjectReference Include="../Content.Medical.Client/Content.Medical.Client.csproj" />
 	</ItemGroup>
 
 	<Import Project="../RobustToolbox/Imports/Client.props" />
